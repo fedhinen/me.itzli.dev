@@ -24,22 +24,23 @@ const education = [
 ];
 ---
 
-<section id="education" class="py-16 md:py-24 scroll-mt-24">
-    <div class="mb-12">
-        <h2 class="text-3xl md:text-4xl font-bold text-primary tracking-tight">{t('section.education')}</h2>
+<section id="education" class="py-14 md:py-20 scroll-mt-20">
+    <div class="mb-10 md:mb-12">
+        <p class="eyebrow mb-3">04</p>
+        <h2 class="section-title">{t('section.education')}</h2>
     </div>
 
     <div>
         {education.map((edu) => (
-            <article class="py-8 border-t border-gray-200/70 first:border-t-0">
+            <article class="py-8 border-t border-border first:border-t-0 first:pt-0">
                 <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 class="text-xl md:text-2xl font-bold text-primary tracking-tight text-pretty">{edu.school}</h3>
-                    <span class="text-sm font-medium text-text-muted whitespace-nowrap">
+                    <h3 class="text-xl md:text-2xl font-bold text-text tracking-tight text-pretty">{edu.school}</h3>
+                    <span class="font-mono text-xs text-text-subtle whitespace-nowrap">
                         {typeof edu.date === 'string' ? edu.date : edu.date[lang]}
                     </span>
                 </div>
-                <p class="text-base font-medium text-text-muted mt-1">{edu.degree[lang]}</p>
-                <div class="text-sm text-gray-400 flex items-center gap-1.5 mt-2">
+                <p class="text-base font-medium text-primary mt-1">{edu.degree[lang]}</p>
+                <div class="text-sm text-text-subtle flex items-center gap-1.5 mt-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-70"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                     {edu.location[lang]}
                 </div>

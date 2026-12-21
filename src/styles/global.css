@@ -1,176 +1,296 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* ─── Design Tokens ─── */
-@theme {
-  --color-primary: #0a0a0a;
-  --color-accent: #404040;
-  --color-bg: #FFFFFF;
-  --color-text: #111111;
-  --color-text-muted: #333333;
-  --color-bg-card: #FFFFFF;
-  --color-border: #E5E7EB;
+/* Dark mode is driven by data-theme on <html> (set before paint in Layout). */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-  --font-handwriting: "Caveat", cursive;
+/* ─── Palette ───
+   Ocean Teal  #0E7490   Ice Blue     #ECFEFF   Coral Pink #FB7185
+   Midnight    #111827   Cool White   #F3F4F6
+   Light: Cool White ground, Navy ink, Teal primary, Coral accent.
+   Dark:  Navy ground, Ice Blue primary, Teal + Coral in support. */
+:root {
+  color-scheme: light;
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #E9EEF2;
+  --text: #111827;
+  --text-muted: #4B5563;
+  --text-subtle: #6B7280;
+  --primary: #0E7490;
+  --primary-hover: #0B5F76;
+  --on-primary: #ECFEFF;
+  --accent: #FB7185;
+  --accent-ink: #BE123C;
+  --tint: #ECFEFF;
+  --tint-ink: #0E7490;
+  --border: #D9DEE5;
+  --border-strong: #C3CAD4;
+  --ring: #0E7490;
+  --code-bg: #111827;
+  --code-text: #ECFEFF;
+  --dot-base: #0E7490;
+  --dot-1: #0E7490;
+  --dot-2: #FB7185;
+  --dot-3: #111827;
+  --dot-alpha: 0.32;
 }
 
-/* ─── Base Styles ─── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111827;
+  --surface: #172033;
+  --surface-2: #1D283C;
+  --text: #F3F4F6;
+  --text-muted: #AEB7C4;
+  --text-subtle: #8A94A3;
+  --primary: #ECFEFF;
+  --primary-hover: #FFFFFF;
+  --on-primary: #111827;
+  --accent: #FB7185;
+  --accent-ink: #FB7185;
+  --tint: rgba(14, 116, 144, 0.22);
+  --tint-ink: #A5F3FC;
+  --border: #243047;
+  --border-strong: #33415B;
+  --ring: #ECFEFF;
+  --code-bg: #0B1220;
+  --code-text: #ECFEFF;
+  --dot-base: #ECFEFF;
+  --dot-1: #ECFEFF;
+  --dot-2: #FB7185;
+  --dot-3: #3FA7BF;
+  --dot-alpha: 0.26;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-teal: #0E7490;
+  --color-ice: #ECFEFF;
+  --color-coral: #FB7185;
+  --color-navy: #111827;
+  --color-cool: #F3F4F6;
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ─── Base ─── */
 @layer base {
+  html {
+    background: var(--bg);
+  }
+
   body {
-    @apply bg-bg text-text font-sans antialiased font-light;
+    @apply bg-bg text-text font-sans antialiased;
     font-size: 16px;
     line-height: 1.65;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold text-primary tracking-tight;
+    @apply font-bold text-text tracking-tight;
   }
 
   a {
-    @apply text-primary hover:text-black transition-all;
+    @apply text-primary transition-colors;
   }
 
-  /* Frosted glass overlay for content on top of DotField canvas */
-  header, main, footer {
-    position: relative;
-    isolation: isolate;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
-  main section:not(.hero-section),
-  main .content-panel {
-    background: rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-    margin-left: -1.5rem;
-    margin-right: -1.5rem;
-  }
-
-  @media (min-width: 768px) {
-    main section:not(.hero-section),
-    main .content-panel {
-      padding-left: 2rem;
-      padding-right: 2rem;
-      margin-left: -2rem;
-      margin-right: -2rem;
-    }
+  ::selection {
+    background: var(--primary);
+    color: var(--on-primary);
   }
 }
 
-/* ─── Prose (Typography for blog/project content) ─── */
-@layer base {
-  .prose {
-    @apply max-w-none text-text break-words overflow-x-hidden;
-  }
-  
-  .prose h1, .prose h2, .prose h3 {
-    @apply text-primary font-bold tracking-tight mt-12 mb-6;
-  }
-
-  .prose h2 {
-    @apply text-2xl border-b border-gray-100 pb-2;
-  }
-
-  .prose p {
-    @apply leading-relaxed mb-6 text-lg;
-  }
-  
-  .prose code {
-    @apply font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded text-pink-600 font-medium;
-  }
-  
-  .prose pre {
-    @apply rounded-2xl bg-gray-900 text-gray-100 p-6 my-8 shadow-2xl overflow-x-auto max-w-full;
-  }
-
-  .prose pre code {
-    @apply bg-transparent text-inherit p-0 text-sm;
-  }
-
-  .prose blockquote {
-    @apply not-italic border-l-4 border-gray-200 pl-6 my-8 text-text-muted font-normal py-2;
-  }
-
-  .prose ul {
-    @apply list-disc list-outside ml-6 space-y-2 mb-6 marker:text-gray-300;
-  }
-  
-  .prose ol {
-    @apply list-decimal list-outside ml-6 space-y-2 mb-6 marker:text-gray-400;
-  }
-
-  .prose img {
-    @apply rounded-2xl shadow-lg my-8 w-full border border-gray-100 h-auto;
-  }
-  
-  .prose a {
-    @apply font-medium decoration-1 underline-offset-2;
-  }
+/* ─── Prose (blog / project content) ───
+   Unlayered on purpose: the typography plugin lives in the utilities layer. */
+.prose {
+  --tw-prose-body: var(--text);
+  --tw-prose-headings: var(--text);
+  --tw-prose-lead: var(--text-muted);
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--text);
+  --tw-prose-counters: var(--text-subtle);
+  --tw-prose-bullets: var(--accent);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--text-muted);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--text-subtle);
+  --tw-prose-code: var(--tint-ink);
+  --tw-prose-pre-code: var(--code-text);
+  --tw-prose-pre-bg: var(--code-bg);
+  --tw-prose-th-borders: var(--border-strong);
+  --tw-prose-td-borders: var(--border);
+}
+.prose {
+  @apply max-w-none text-text break-words overflow-x-hidden;
 }
 
-/* ─── Component Utilities ─── */
+.prose h1, .prose h2, .prose h3 {
+  @apply text-text font-bold tracking-tight mt-12 mb-6;
+}
+
+.prose h2 {
+  @apply text-2xl border-b border-border pb-2;
+}
+
+.prose p {
+  @apply leading-relaxed mb-6 text-lg text-text;
+}
+
+.prose strong {
+  @apply text-text;
+}
+
+.prose li {
+  @apply text-text;
+}
+
+.prose code {
+  @apply font-mono text-[0.85em] bg-tint text-tint-ink px-1.5 py-0.5 rounded font-medium;
+}
+
+.prose code::before, .prose code::after {
+  content: none;
+}
+
+.prose pre {
+  @apply rounded-2xl p-6 my-8 overflow-x-auto max-w-full border border-border;
+  background: var(--code-bg);
+  color: var(--code-text);
+}
+
+.prose pre code {
+  @apply bg-transparent p-0 text-sm;
+  color: inherit;
+}
+
+.prose blockquote {
+  @apply not-italic border-l-4 border-accent pl-6 my-8 text-text-muted font-normal py-2;
+}
+
+.prose ul {
+  @apply list-disc list-outside ml-6 space-y-2 mb-6 marker:text-accent;
+}
+
+.prose ol {
+  @apply list-decimal list-outside ml-6 space-y-2 mb-6 marker:text-text-subtle;
+}
+
+.prose img {
+  @apply rounded-2xl my-8 w-full border border-border h-auto;
+}
+
+.prose a {
+  @apply text-primary font-medium underline decoration-1 underline-offset-2;
+}
+
+.prose th, .prose td {
+  @apply border-border text-text;
+}
+
+/* ─── Utilities ─── */
+@utility eyebrow {
+  @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-text-subtle;
+}
+
+/* ─── Components ─── */
 @layer components {
-  /* Object-style badges (used in blog/project detail pages) */
+  .section-title {
+    @apply text-3xl md:text-4xl font-bold text-text tracking-tight;
+  }
+
   .badge-object {
-    @apply uppercase tracking-widest text-[10px] font-bold px-2 py-1 rounded bg-gray-100 text-text-muted border border-gray-200 inline-block mb-4;
+    @apply font-mono uppercase tracking-[0.14em] text-[10px] font-medium px-2 py-1 rounded-md bg-tint text-tint-ink inline-block mb-4;
   }
 
   .property-grid {
-    @apply grid grid-cols-1 md:grid-cols-2 gap-4 my-8 p-6 bg-white rounded-2xl border border-gray-100 shadow-sm;
+    @apply grid grid-cols-1 md:grid-cols-2 gap-4 my-8 p-6 bg-surface rounded-2xl border border-border;
   }
-  
+
   .property-item {
     @apply flex flex-col gap-1;
   }
-  
+
   .property-label {
-    @apply text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2;
+    @apply eyebrow flex items-center gap-2;
   }
-  
+
   .property-value {
-    @apply text-sm font-medium text-gray-800 flex flex-wrap gap-2 items-center;
+    @apply text-sm font-medium text-text flex flex-wrap gap-2 items-center;
   }
 
-  /* Callouts */
   .callout {
-    @apply p-6 my-8 rounded-2xl border border-l-4 bg-gray-50/50 text-base leading-relaxed;
+    @apply p-6 my-8 rounded-2xl border border-l-4 border-border border-l-primary bg-surface text-base leading-relaxed;
   }
-  
+
   .callout-info {
-    @apply border-blue-200 bg-blue-50/30 text-blue-900 border-l-blue-500;
+    @apply border-l-primary;
   }
-  
+
   .callout-warning {
-    @apply border-amber-200 bg-amber-50/30 text-amber-900 border-l-amber-500;
+    @apply border-l-accent;
   }
 
-  /* Backlinks / Related objects navigation */
   .backlink-card {
-    @apply p-4 rounded-xl border border-dashed border-gray-300 hover:border-primary/30 hover:bg-gray-50 transition-all cursor-pointer flex gap-4 items-center;
+    @apply p-4 rounded-xl border border-border bg-surface hover:border-primary transition-colors cursor-pointer flex gap-4 items-center no-underline;
   }
 
-  /* Cards */
+  .backlink-icon {
+    @apply w-10 h-10 rounded-lg bg-tint text-tint-ink flex items-center justify-center shrink-0;
+  }
+
   .card-soft {
-    @apply bg-white rounded-3xl border border-black/5 shadow-xl shadow-black/5;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  
-  .card-soft:hover {
-    @apply transform -translate-y-1 shadow-2xl shadow-black/10;
+    @apply bg-surface rounded-2xl border border-border;
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
 
-  /* Buttons */
+  .card-soft:hover {
+    @apply border-border-strong;
+  }
+
   .btn-pill {
-    @apply px-6 py-2 rounded-full font-medium transition-colors border border-black/10 hover:border-black/30 bg-white text-sm text-text whitespace-nowrap;
+    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-medium transition-colors border border-border bg-surface text-sm text-text whitespace-nowrap no-underline hover:border-primary hover:text-primary;
   }
 
   .btn-pill-primary {
-    @apply px-6 py-2 rounded-full font-medium transition-colors bg-primary text-white hover:bg-black text-sm whitespace-nowrap shadow-lg shadow-primary/20;
+    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-medium transition-colors bg-primary text-on-primary hover:bg-primary-hover text-sm whitespace-nowrap no-underline;
   }
 
-  /* Tags */
   .tag-pill {
-    @apply px-3 py-1 rounded-full text-xs font-medium border border-transparent;
+    @apply font-mono text-[11px] font-medium text-tint-ink bg-tint rounded-md px-2 py-0.5;
+  }
+
+  /* Active item marker for sticky menus (Experience / Projects) */
+  .spy-link.is-active {
+    color: var(--text);
+  }
+  @media (min-width: 768px) {
+    .spy-link.is-active {
+      border-left-color: var(--accent);
+    }
   }
 }

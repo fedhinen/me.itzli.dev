@@ -1,14 +1,14 @@
 # fedhinen.me
 
-> Portfolio personal de Victor Ruiz — Desarrollador Fullstack.
+> Portfolio personal de Victor Ruiz — Ingeniero Cloud & Fullstack.
 
 ## Sobre Victor Ruiz
 
-Victor Ruiz es un Desarrollador Fullstack altamente motivado con experiencia demostrada en el diseño, desarrollo y despliegue de aplicaciones web robustas. Actualmente trabaja como Operations Consultant en Xaldigital, gestionando plataformas AWS para múltiples clientes, ejecutando migraciones cloud y optimización de costos (FinOps).
+Victor Ruiz es Ingeniero Cloud & Fullstack. Trabaja como Operations Consultant en Xaldigital, donde opera, migra y optimiza plataformas en AWS para varios clientes: revisiones Well-Architected, landing zones, FinOps, herramientas internas y automatización de reportería. Antes construyó producto como desarrollador fullstack.
 
 ## Experiencia
 
-- **Xaldigital** — Operations Consultant (Abr. 2026 – Presente): Soporte operativo AWS, migraciones cloud, FinOps.
+- **Xaldigital** — Operations Consultant · AWS (Abr. 2026 – Presente): Levantamiento de requerimientos y revisiones Well-Architected; landing zone e infraestructura de tres proyectos en paralelo para una institución bancaria; FinOps en una plataforma de trading (consumo de ~10.4k a menos de 8k, más de 23 % menos); herramientas internas y automatización de reportería.
 - **MecanicaMX** — Desarrollador Fullstack (Jun. 2024 – Ene. 2026): Facturación CFDI 4.0, notificaciones con Cloudflare Queues, bot de soporte con n8n, generación de PDF.
 - **SW Argos** — Desarrollador Fullstack (Ene. 2023 – Jun. 2024): Migración de aplicación desktop a web con Spring Boot y React, CI/CD con GitHub Actions.
 
@@ -19,20 +19,23 @@ Victor Ruiz es un Desarrollador Fullstack altamente motivado con experiencia dem
 
 ## Certificaciones
 
-- AWS Certified Cloud Practitioner
-- Meta Full-Stack Engineer Certificate
-- Fortinet Certified Fundamentals Cybersecurity
+- AWS Certified AI Business Strategist (Early Adopter) — dic. 2026
+- AWS Certified AI Practitioner — oct. 2026
+- AWS Certified Cloud Practitioner — jul. 2026
+- Fortinet NSE 3 Certified in Cybersecurity — ago. 2026
+- Fortinet NSE 2 Certified in Cybersecurity — jun. 2026
+- Fortinet NSE 1 Certified in Cybersecurity — jun. 2026
+- Meta Full-Stack Engineer Certificate — ago. 2024
 
 ## Tecnologías
 
-Node.js, TypeScript, Python, Java, Spring Boot, React, SvelteKit, Astro, Flutter, Dart, Zig, Docker, AWS, Cloudflare, PostgreSQL, FastAPI, GitHub Actions, n8n
+AWS (SSM, IAM Identity Center, Organizations, RDS, ECS), Terraform, Terragrunt, Go, Rust, Python, TypeScript, Node.js, Java, Spring Boot, React, Astro, Cloudflare, PostgreSQL, Docker, GitHub Actions, n8n
 
 ## Proyectos destacados
 
-- **Zp**: Alternativa al comando cp de Linux, escrito en Zig.
-- **MedIndex**: API de información médica con web scraping automatizado (Spring Boot, Python, PostgreSQL).
-- **Pulse**: Plataforma FaaS autohospedada para ejecutar funciones en contenedores aislados (SvelteKit, FastAPI, Docker).
-- **Todo P2P**: Gestor de tareas Local-First con sincronización P2P sin servidores (Flutter, Dart, CRDT).
+- **mars**: TUI en Go para abrir sesiones de AWS Systems Manager (shell, port forwarding y túneles a RDS/ElastiCache/MQ) sin recordar la sintaxis de la AWS CLI. https://github.com/fedhinen/mars
+- **terra**: Lleva infraestructura AWS existente a Terraform: genera HCL e `import {}`, resuelve dependencias, soporta Terragrunt y reanuda ejecuciones. https://github.com/fedhinen/terra
+- **grant**: App nativa de macOS (Rust + GPUI) para organizar accesos AWS por cliente y publicarlos como perfiles de AWS CLI. https://github.com/fedhinen/grant
 
 ## Contacto
 
@@ -43,6 +46,7 @@ Node.js, TypeScript, Python, Java, Spring Boot, React, SvelteKit, Astro, Flutter
 ## Secciones del sitio
 
 - [Inicio](https://fedhinen.me/)
+- [Certificaciones](https://fedhinen.me/#certifications)
 - [Proyectos](https://fedhinen.me/projects)
 - [Blog](https://fedhinen.me/blog)
 - [English version](https://fedhinen.me/en)

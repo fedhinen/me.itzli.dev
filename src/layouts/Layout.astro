@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import { ClientRouter } from 'astro:transitions';
-import DotField from '../components/DotField.astro';
 
 interface Props {
 	title: string;
@@ -18,8 +17,8 @@ interface Props {
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const { title, description = lang === 'es' 
-    ? "Victor Ruiz - Desarrollador Fullstack | Portfolio" 
-    : "Victor Ruiz - Fullstack Developer | Portfolio",
+    ? "Victor Ruiz - Ingeniero Cloud & Fullstack | Portfolio"
+    : "Victor Ruiz - Cloud & Fullstack Engineer | Portfolio",
     ogImage,
     article
 } = Astro.props;
@@ -84,7 +83,22 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
-		<meta name="theme-color" content="#ffffff" />
+		<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
+
+		<!-- Theme: applied before paint to avoid a flash -->
+		<script is:inline>
+			(function () {
+				function apply(doc) {
+					var stored = null;
+					try { stored = localStorage.getItem('theme'); } catch (e) {}
+					var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+					doc.documentElement.dataset.theme = dark ? 'dark' : 'light';
+				}
+				apply(document);
+				document.addEventListener('astro:before-swap', function (e) { apply(e.newDocument); });
+			})();
+		</script>
 
 		<!-- Generator -->
 		<meta name="generator" content={Astro.generator} />
@@ -95,7 +109,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 		<!-- Fonts (swap ensures text visible during load) -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
 		<!-- SEO: Structured Data (JSON-LD) -->
 		{!article && (
@@ -103,7 +117,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 				"@context": "https://schema.org",
 				"@type": "Person",
 				"name": "Victor Ruiz",
-				"jobTitle": lang === 'es' ? "Desarrollador Fullstack" : "Fullstack Developer",
+				"jobTitle": lang === 'es' ? "Ingeniero Cloud & Fullstack" : "Cloud & Fullstack Engineer",
 				"url": siteUrl,
 				"sameAs": [
 					"https://github.com/fedhinen"
@@ -132,32 +146,113 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 			})} />
 		)}
 	</head>
-	<body class="bg-bg text-text min-h-screen flex flex-col selection:bg-black selection:text-white relative overflow-x-hidden font-['Inter',sans-serif]">
-        <!-- DotField: full-viewport background effect -->
-        <DotField />
+	<body class="bg-bg text-text min-h-screen flex flex-col relative overflow-x-hidden">
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-pill-primary">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
 
-        <header class="py-4 md:py-6 px-4 md:px-8 max-w-5xl mx-auto w-full flex justify-center md:justify-between items-center z-10 relative">
-            <a href={homeLink} class="hidden md:block text-xl font-bold text-primary no-underline hover:opacity-70 transition-opacity tracking-tighter bg-white/60 backdrop-blur-sm px-2 py-0.5 rounded-lg">
-                VR
-            </a>
-            <nav class="flex gap-1 md:gap-4 text-xs md:text-sm font-medium items-center bg-white/75 backdrop-blur-md px-3 md:px-4 py-2 rounded-full border border-black/8 shadow-sm text-primary" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
-                <a href={homeLink} class="md:hidden hover:text-black hover:bg-white/80 px-2 py-1.5 rounded-full transition-all text-text-muted" aria-label="Home">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <header class="sticky top-0 z-40 w-full">
+            <div class="max-w-5xl mx-auto px-4 md:px-8 py-3 md:py-4 flex justify-between items-center gap-3">
+                <a href={homeLink} class="font-mono text-sm font-medium text-text no-underline hover:text-primary transition-colors tracking-tight" aria-label="Victor Ruiz">
+                    <span class="text-accent">~/</span>vr
                 </a>
-                <a href={`${homeLink}#experience`} class="hover:text-black hover:bg-white/80 px-2 md:px-3 py-1.5 rounded-full transition-all text-text-muted">{t('nav.experience')}</a>
-                <a href={`${homeLink}#projects`} class="hover:text-black hover:bg-white/80 px-2 md:px-3 py-1.5 rounded-full transition-all text-text-muted">{t('nav.projects')}</a>
-                <a href={blogLink} class="hover:text-black hover:bg-white/80 px-2 md:px-3 py-1.5 rounded-full transition-all text-text-muted">{t('nav.blog')}</a>
-                <div class="flex gap-2 ml-2 border-l border-gray-300 pl-2">
-                    <a href="/" class={`text-xs font-bold px-2 py-1 rounded transition-colors ${lang === 'es' ? 'bg-black text-white' : 'text-accent hover:text-black'}`} aria-label="Español">ES</a>
-                    <a href="/en" class={`text-xs font-bold px-2 py-1 rounded transition-colors ${lang === 'en' ? 'bg-black text-white' : 'text-accent hover:text-black'}`} aria-label="English">EN</a>
-                </div>
-            </nav>
+                <nav class="site-nav flex gap-0.5 md:gap-1 text-xs md:text-sm font-medium items-center px-1.5 py-1.5 rounded-full border border-border" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
+                    <a href={`${homeLink}#experience`} class="nav-link inline-flex">{t('nav.experience')}</a>
+                    <a href={`${homeLink}#projects`} class="nav-link inline-flex">{t('nav.projects')}</a>
+                    <a href={`${homeLink}#certifications`} class="nav-link hidden md:inline-flex">{t('nav.certifications')}</a>
+                    <a href={blogLink} class="nav-link inline-flex">{t('nav.blog')}</a>
+                    <span class="w-px h-4 bg-border mx-1" aria-hidden="true"></span>
+                    <a href="/" class={`lang-link inline-flex ${lang === 'es' ? 'is-current' : ''}`} aria-label="Español" aria-current={lang === 'es' ? 'true' : undefined}>ES</a>
+                    <a href="/en" class={`lang-link inline-flex ${lang === 'en' ? 'is-current' : ''}`} aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-label={t('theme.toggle')} title={t('theme.toggle')}>
+                        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                </nav>
+            </div>
         </header>
-		<main class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8 z-10 relative flex flex-col">
+
+		<main id="main" class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8 relative flex flex-col">
 			<slot />
 		</main>
-        <footer class="py-12 mt-12 text-center text-sm text-text-muted z-10 relative border-t border-gray-200 bg-white/60 backdrop-blur-sm">
-            &copy; {new Date().getFullYear()} Victor Ruiz. {t('footer.rights')}
+
+        <footer class="mt-16 border-t border-border">
+            <div class="max-w-5xl mx-auto px-4 md:px-8 py-10 flex flex-col sm:flex-row gap-3 justify-between text-sm text-text-muted">
+                <span>&copy; {new Date().getFullYear()} Victor Ruiz. {t('footer.rights')}</span>
+                <span class="font-mono text-xs text-text-subtle">Torreón, MX · <a href="https://github.com/fedhinen" target="_blank" rel="noopener noreferrer" class="text-text-muted hover:text-primary">github.com/fedhinen</a></span>
+            </div>
         </footer>
+
+        <style>
+            .site-nav {
+                background: color-mix(in srgb, var(--surface) 82%, transparent);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .nav-link,
+            .lang-link {
+                align-items: center;
+                padding: 0.35rem 0.65rem;
+                border-radius: 9999px;
+                color: var(--text-muted);
+                text-decoration: none;
+                transition: color 0.15s ease, background-color 0.15s ease;
+            }
+            .nav-link:hover,
+            .lang-link:hover {
+                color: var(--text);
+                background: var(--surface-2);
+            }
+            .lang-link {
+                font-family: var(--font-mono);
+                font-size: 11px;
+                padding: 0.3rem 0.45rem;
+            }
+            .lang-link.is-current {
+                color: var(--on-primary);
+                background: var(--primary);
+            }
+            .theme-toggle {
+                display: inline-grid;
+                place-items: center;
+                width: 30px;
+                height: 30px;
+                margin-left: 0.15rem;
+                border-radius: 9999px;
+                color: var(--text-muted);
+                cursor: pointer;
+                transition: color 0.15s ease, background-color 0.15s ease;
+            }
+            .theme-toggle:hover {
+                color: var(--text);
+                background: var(--surface-2);
+            }
+            .icon-moon { display: block; }
+            .icon-sun { display: none; }
+            :global([data-theme="dark"]) .icon-moon { display: none; }
+            :global([data-theme="dark"]) .icon-sun { display: block; }
+            @media (max-width: 480px) {
+                .nav-link { padding: 0.35rem 0.45rem; }
+                .lang-link { padding: 0.3rem 0.35rem; }
+            }
+        </style>
+
+        <script>
+            function initThemeToggle() {
+                const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+                if (!btn) return;
+                btn.addEventListener('click', () => {
+                    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                    document.documentElement.dataset.theme = next;
+                    try { localStorage.setItem('theme', next); } catch {}
+                });
+            }
+            document.addEventListener('astro:page-load', initThemeToggle);
+
+            // Follow the system while the user has not picked a theme.
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                let stored: string | null = null;
+                try { stored = localStorage.getItem('theme'); } catch {}
+                if (!stored) document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+            });
+        </script>
 	</body>
 </html>

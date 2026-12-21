@@ -15,12 +15,6 @@ const t = useTranslations(lang);
 const blogBase = lang === 'es' ? '/blog' : '/en/blog';
 const homeLink = lang === 'es' ? '/' : '/en';
 
-const tagColors = [
-    "bg-sky-50 text-sky-700 border-sky-100",
-    "bg-indigo-50 text-indigo-700 border-indigo-100",
-    "bg-rose-50 text-rose-700 border-rose-100",
-    "bg-emerald-50 text-emerald-700 border-emerald-100",
-];
 ---
 
 <Layout 
@@ -37,7 +31,7 @@ const tagColors = [
         <!-- Meta Area -->
         <header class="mb-8 md:mb-16">
             <span class="badge-object">{t('blog.object')}</span>
-            <h1 class="text-3xl md:text-5xl font-[800] tracking-tight text-primary mb-6 leading-tight">
+            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-text mb-6 leading-tight">
                 {post.data.title}
             </h1>
             
@@ -49,10 +43,10 @@ const tagColors = [
                     </span>
                     <div class="property-value mt-2">
                         {post.data.tags ? (
-                            post.data.tags.map((tag, i) => (
+                            post.data.tags.map((tag) => (
                                 <a 
                                     href={`${blogBase}/tag/${tag}`}
-                                    class={`px-2 py-1 rounded text-xs font-semibold border hover:opacity-80 transition-opacity ${tagColors[i % tagColors.length]}`}
+                                    class="tag-pill no-underline hover:opacity-80"
                                 >
                                     {tag}
                                 </a>
@@ -76,7 +70,7 @@ const tagColors = [
                 </div>
             </div>
             
-            <p class="text-base md:text-xl text-text-muted leading-relaxed max-w-2xl text-pretty border-l-4 border-gray-100 pl-4 italic">
+            <p class="text-base md:text-xl text-text-muted leading-relaxed max-w-2xl text-pretty border-l-4 border-border pl-4 italic">
                 {post.data.description}
             </p>
         </header>
@@ -87,18 +81,18 @@ const tagColors = [
         </article>
 
         <!-- Footer Navigation -->
-        <footer class="mt-12 md:mt-24 pt-8 md:pt-12 border-t border-dashed border-gray-200">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-6">{t('object.related')}</h3>
+        <footer class="mt-12 md:mt-24 pt-8 md:pt-12 border-t border-border">
+            <h3 class="text-xs font-bold text-text-subtle uppercase tracking-widest mb-6">{t('object.related')}</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <a href={blogBase} class="backlink-card group">
-                    <div class="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-xl">📝</div>
+                    <div class="backlink-icon text-lg">📝</div>
                     <div>
                         <div class="font-bold text-sm text-primary">{t('blog.all')}</div>
                         <div class="text-xs text-text-muted">{t('blog.return')}</div>
                     </div>
                 </a>
                 <a href={homeLink} class="backlink-card group">
-                    <div class="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-xl">👤</div>
+                    <div class="backlink-icon text-lg">👤</div>
                     <div>
                         <div class="font-bold text-sm text-primary">Victor Ruiz</div>
                         <div class="text-xs text-text-muted">{t('object.identity')}</div>

@@ -22,6 +22,9 @@ const projects = defineCollection({
         tags: z.array(z.string()),
         link: z.string().optional(),
         repo: z.string().optional(),
+        logo: z.string().optional(),
+        logoDark: z.string().optional(),
+        order: z.number().optional(),
         date: z.coerce.date(),
         lang: z.enum(['es', 'en']).default('es'),
     })
@@ -35,6 +38,9 @@ const certifications = defineCollection({
         image: z.string(),
         url: z.string().url().optional(),
         date: z.coerce.date(),
+        expires: z.coerce.date().optional(),
+        credentialId: z.string().optional(),
+        earlyAdopter: z.boolean().default(false),
         featured: z.boolean().default(true),
     })
 });

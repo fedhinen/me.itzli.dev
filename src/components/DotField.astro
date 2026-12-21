@@ -1,24 +1,26 @@
 ---
 /**
- * DotField — Port fiel del efecto Medusae a Three.js vanilla (sin React/R3F).
- * Mismos shaders GLSL, mismos parámetros de defaults.js, instanced mesh 100×55,
- * camera en z=5, dragFactor 0.015, jitter Lissajous para movimiento orgánico.
- * Fondo blanco, fixed inset-0, full-viewport. z-index 0 bajo todo el contenido.
- * Integrado con astro:page-load / astro:before-swap (ClientRouter).
+ * DotField — Medusae particle field (Three.js, no framework), scoped to the hero.
+ * Colors come from CSS custom properties (--dot-*) so it follows the light/dark theme.
+ * The grid is sized to the visible area, so density stays even on phones.
+ * Pointer and touch move the halo; when idle it drifts on its own path.
+ * Pauses off-screen / in background tabs; one static frame with reduced motion.
  */
 ---
 
-<div class="dotfield-root" aria-hidden="true" role="presentation">
+<div class="dotfield-root" aria-hidden="true">
     <canvas class="dotfield-canvas"></canvas>
 </div>
 
 <style>
     .dotfield-root {
-        position: fixed;
+        position: absolute;
         inset: 0;
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
     }
     .dotfield-canvas {
         display: block;
@@ -28,9 +30,9 @@
 </style>
 
 <script>
-import * as THREE from 'three';
+import { Clock, Color, InstancedBufferAttribute, InstancedMesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer } from 'three';
+import type { IUniform } from 'three';
 
-/* ─── Defaults (mirrored from defaults.js) ─── */
 const D = {
     cursor: { radius: 0.065, strength: 3, dragFactor: 0.015 },
     halo: {
@@ -53,13 +55,13 @@ const D = {
         rotationSpeed: 0.1,
         rotationJitter: 0.2,
         oscillationFactor: 1.0,
-        cursorFollowStrength: 1.0,
-        colorBase: '#0000ff',
-        colorOne: '#4285f5',
-        colorTwo: '#eb4236',
-        colorThree: '#faba03',
     },
-    background: { color: '#ffffff' },
+    /** Particles per world unit (the original 100×55 over 40×22 ≈ 2.5). */
+    density: 2.5,
+    /** Grid covers the visible area times this, so drift never shows an edge. */
+    overscan: 1.6,
+    /** Seconds without pointer input before the halo drifts on its own. */
+    idleAfter: 2.5,
 };
 
 /* ─── Vertex shader (identical to Medusae.jsx) ─── */
@@ -179,9 +181,9 @@ const VERTEX_SHADER = /* glsl */`
     }
 `;
 
-/* ─── Fragment shader (identical to Medusae.jsx) ─── */
 const FRAGMENT_SHADER = /* glsl */`
     uniform float uTime;
+    uniform float uBaseAlpha;
     uniform vec3  uParticleColorBase;
     uniform vec3  uParticleColorOne;
     uniform vec3  uParticleColorTwo;
@@ -206,52 +208,71 @@ const FRAGMENT_SHADER = /* glsl */`
              activeColor = mix(activeColor,         uParticleColorThree, p2 * 0.5 + 0.5);
 
         vec3  finalColor = mix(uParticleColorBase, activeColor, smoothstep(0.1, 0.8, vSize));
-        float finalAlpha = alpha * mix(0.4, 0.95, vSize);
+        float finalAlpha = alpha * mix(uBaseAlpha, 0.95, vSize);
 
         gl_FragColor = vec4(finalColor, finalAlpha);
     }
 `;
 
-/* ─── Main init function ─── */
-function initMedusae(canvas: HTMLCanvasElement): () => void {
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+function readPalette() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+    return {
+        base:  v('--dot-base', '#0E7490'),
+        one:   v('--dot-1', '#0E7490'),
+        two:   v('--dot-2', '#FB7185'),
+        three: v('--dot-3', '#111827'),
+        alpha: parseFloat(v('--dot-alpha', '0.35')) || 0.35,
+    };
+}
+
+function initMedusae(root: HTMLElement, canvas: HTMLCanvasElement): () => void {
+    const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0xffffff, 1);
+    renderer.setClearColor(0x000000, 0);
 
-    const scene  = new THREE.Scene();
-    scene.background = new THREE.Color(D.background.color);
-
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const scene  = new Scene();
+    const camera = new PerspectiveCamera(75, 1, 0.1, 1000);
     camera.position.z = 5;
 
-    /* ── Uniforms ── */
-    const uniforms: Record<string, THREE.IUniform> = {
-        uTime:                    { value: 0 },
-        uMouse:                   { value: new THREE.Vector2(0, 0) },
-        uOuterOscFrequency:       { value: D.halo.outerOscFrequency },
-        uOuterOscAmplitude:       { value: D.halo.outerOscAmplitude },
-        uHaloRadiusBase:          { value: D.halo.radiusBase },
-        uHaloRadiusAmplitude:     { value: D.halo.radiusAmplitude },
-        uHaloShapeAmplitude:      { value: D.halo.shapeAmplitude },
-        uHaloRimWidth:            { value: D.halo.rimWidth },
-        uHaloOuterStartOffset:    { value: D.halo.outerStartOffset },
-        uHaloOuterEndOffset:      { value: D.halo.outerEndOffset },
-        uHaloScaleX:              { value: D.halo.scaleX },
-        uHaloScaleY:              { value: D.halo.scaleY },
-        uParticleBaseSize:        { value: D.particles.baseSize },
-        uParticleActiveSize:      { value: D.particles.activeSize },
-        uBlobScaleX:              { value: D.particles.blobScaleX },
-        uBlobScaleY:              { value: D.particles.blobScaleY },
-        uParticleRotationSpeed:   { value: D.particles.rotationSpeed },
-        uParticleRotationJitter:  { value: D.particles.rotationJitter },
+    const palette = readPalette();
+    const uniforms: Record<string, IUniform> = {
+        uTime:                      { value: 0 },
+        uMouse:                     { value: new Vector2(0, 0) },
+        uOuterOscFrequency:         { value: D.halo.outerOscFrequency },
+        uOuterOscAmplitude:         { value: D.halo.outerOscAmplitude },
+        uHaloRadiusBase:            { value: D.halo.radiusBase },
+        uHaloRadiusAmplitude:       { value: D.halo.radiusAmplitude },
+        uHaloShapeAmplitude:        { value: D.halo.shapeAmplitude },
+        uHaloRimWidth:              { value: D.halo.rimWidth },
+        uHaloOuterStartOffset:      { value: D.halo.outerStartOffset },
+        uHaloOuterEndOffset:        { value: D.halo.outerEndOffset },
+        uHaloScaleX:                { value: D.halo.scaleX },
+        uHaloScaleY:                { value: D.halo.scaleY },
+        uParticleBaseSize:          { value: D.particles.baseSize },
+        uParticleActiveSize:        { value: D.particles.activeSize },
+        uBlobScaleX:                { value: D.particles.blobScaleX },
+        uBlobScaleY:                { value: D.particles.blobScaleY },
+        uParticleRotationSpeed:     { value: D.particles.rotationSpeed },
+        uParticleRotationJitter:    { value: D.particles.rotationJitter },
         uParticleOscillationFactor: { value: D.particles.oscillationFactor },
-        uParticleColorBase:       { value: new THREE.Color(D.particles.colorBase) },
-        uParticleColorOne:        { value: new THREE.Color(D.particles.colorOne) },
-        uParticleColorTwo:        { value: new THREE.Color(D.particles.colorTwo) },
-        uParticleColorThree:      { value: new THREE.Color(D.particles.colorThree) },
+        uBaseAlpha:                 { value: palette.alpha },
+        uParticleColorBase:         { value: new Color(palette.base) },
+        uParticleColorOne:          { value: new Color(palette.one) },
+        uParticleColorTwo:          { value: new Color(palette.two) },
+        uParticleColorThree:        { value: new Color(palette.three) },
     };
 
-    const material = new THREE.ShaderMaterial({
+    function applyPalette() {
+        const p = readPalette();
+        (uniforms.uParticleColorBase.value as Color).set(p.base);
+        (uniforms.uParticleColorOne.value as Color).set(p.one);
+        (uniforms.uParticleColorTwo.value as Color).set(p.two);
+        (uniforms.uParticleColorThree.value as Color).set(p.three);
+        uniforms.uBaseAlpha.value = p.alpha;
+    }
+
+    const material = new ShaderMaterial({
         uniforms,
         vertexShader:   VERTEX_SHADER,
         fragmentShader: FRAGMENT_SHADER,
@@ -259,98 +280,113 @@ function initMedusae(canvas: HTMLCanvasElement): () => void {
         depthWrite:  false,
     });
 
-    /* ── Instanced mesh: 100 × 55 = 5500 particles ── */
-    const countX = 100;
-    const countY = 55;
-    const count  = countX * countY;
+    /* ── Viewport in world units at z=0 ── */
+    function getViewport() {
+        const vFov = (camera.fov * Math.PI) / 180;
+        const h    = 2 * Math.tan(vFov / 2) * camera.position.z;
+        return { width: h * camera.aspect, height: h };
+    }
 
-    const geometry = new THREE.PlaneGeometry(1, 1);
+    /* ── Instanced grid sized to the visible area ── */
+    let mesh: InstancedMesh | null = null;
+    let geometry: PlaneGeometry | null = null;
+    let gridKey = '';
 
-    const offsets = new Float32Array(count * 3);
-    const randoms = new Float32Array(count);
+    function buildGrid() {
+        const { width, height } = getViewport();
+        const gridW  = width  * D.overscan;
+        const gridH  = height * D.overscan;
+        const countX = Math.max(8, Math.round(gridW * D.density));
+        const countY = Math.max(8, Math.round(gridH * D.density));
+        const key = `${countX}x${countY}`;
+        if (key === gridKey) return;
+        gridKey = key;
 
-    const gridW  = 40;
-    const gridH  = 22;
-    const jitter = 0.25;
+        if (mesh) { scene.remove(mesh); mesh.dispose(); }
+        if (geometry) geometry.dispose();
 
-    let idx = 0;
-    for (let y = 0; y < countY; y++) {
-        for (let x = 0; x < countX; x++) {
-            const u  = x / (countX - 1);
-            const v  = y / (countY - 1);
-            let   px = (u - 0.5) * gridW + (Math.random() - 0.5) * jitter;
-            let   py = (v - 0.5) * gridH + (Math.random() - 0.5) * jitter;
-            offsets[idx * 3]     = px;
-            offsets[idx * 3 + 1] = py;
-            offsets[idx * 3 + 2] = 0;
-            randoms[idx] = Math.random();
-            idx++;
+        const count   = countX * countY;
+        const offsets = new Float32Array(count * 3);
+        const randoms = new Float32Array(count);
+        const jitter  = 0.25;
+        let idx = 0;
+        for (let y = 0; y < countY; y++) {
+            for (let x = 0; x < countX; x++) {
+                offsets[idx * 3]     = (x / (countX - 1) - 0.5) * gridW + (Math.random() - 0.5) * jitter;
+                offsets[idx * 3 + 1] = (y / (countY - 1) - 0.5) * gridH + (Math.random() - 0.5) * jitter;
+                offsets[idx * 3 + 2] = 0;
+                randoms[idx] = Math.random();
+                idx++;
+            }
         }
+        geometry = new PlaneGeometry(1, 1);
+        geometry.setAttribute('aOffset', new InstancedBufferAttribute(offsets, 3));
+        geometry.setAttribute('aRandom', new InstancedBufferAttribute(randoms, 1));
+        mesh = new InstancedMesh(geometry, material, count);
+        scene.add(mesh);
     }
 
-    geometry.setAttribute('aOffset', new THREE.InstancedBufferAttribute(offsets, 3));
-    geometry.setAttribute('aRandom', new THREE.InstancedBufferAttribute(randoms, 1));
+    /* ── Pointer / touch, relative to the hero ── */
+    let ndcX = 0;
+    let ndcY = 0;
+    let lastInput = -Infinity;
+    const clock = new Clock();
 
-    const mesh = new THREE.InstancedMesh(geometry, material, count);
-    scene.add(mesh);
-
-    /* ── Pointer tracking ── */
-    // Raw NDC target  (-1..1 in each axis)
-    let rawNdcX = 0;
-    let rawNdcY = 0;
-    let hovering = true;
-
-    function onPointerMove(e: PointerEvent) {
-        rawNdcX  = (e.clientX / window.innerWidth)  *  2 - 1;
-        rawNdcY  = -(e.clientY / window.innerHeight) * 2 + 1;
-        hovering = true;
+    function onPointer(e: PointerEvent) {
+        const r = root.getBoundingClientRect();
+        if (e.clientY < r.top || e.clientY > r.bottom) return;
+        ndcX = ((e.clientX - r.left) / r.width) * 2 - 1;
+        ndcY = -((e.clientY - r.top) / r.height) * 2 + 1;
+        lastInput = clock.getElapsedTime();
     }
-    function onPointerLeave() { hovering = false; }
-    function onPointerEnter() { hovering = true; }
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('pointerdown', onPointer, { passive: true });
 
-    window.addEventListener('pointermove',       onPointerMove,  { passive: true });
-    document.body.addEventListener('pointerleave',  onPointerLeave);
-    document.body.addEventListener('pointerenter',  onPointerEnter);
-
-    /* ── Resize ── */
-    function onResize() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+    /* ── Resize to the hero box ── */
+    function resize() {
+        const w = root.clientWidth;
+        const h = root.clientHeight;
+        if (!w || !h) return;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+        renderer.setSize(w, h, false);
+        buildGrid();
     }
-    window.addEventListener('resize', onResize);
-    onResize();
+    const ro = new ResizeObserver(() => { resize(); if (!running) renderer.render(scene, camera); });
+    ro.observe(root);
+    resize();
 
-    /* ── Visibility pause ── */
+    /* ── Run only while visible ── */
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let running = !reduceMotion;
-    let rafId   = 0;
+    let onScreen = true;
+    let running  = false;
+    let rafId    = 0;
 
-    function onVisibility() {
-        if (document.hidden) {
-            running = false;
-            cancelAnimationFrame(rafId);
-        } else if (!reduceMotion && !running) {
-            running = true;
-            rafId = requestAnimationFrame(loop);
-        }
+    function start() {
+        if (running || reduceMotion || !onScreen || document.hidden) return;
+        running = true;
+        rafId = requestAnimationFrame(loop);
     }
+    function stop() {
+        running = false;
+        cancelAnimationFrame(rafId);
+    }
+
+    const io = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) start(); else stop();
+    });
+    io.observe(root);
+
+    function onVisibility() { if (document.hidden) stop(); else start(); }
     document.addEventListener('visibilitychange', onVisibility);
 
-    /* ── Animation loop ── */
-    const clock = new THREE.Clock();
-
-    // Compute viewport world-space half-extents at z=0 for cursor mapping.
-    // Same formula as R3F's useThree().viewport
-    function getViewport() {
-        const dist = camera.position.z;
-        const vFov = (camera.fov * Math.PI) / 180;
-        const h    = 2 * Math.tan(vFov / 2) * dist;
-        const w    = h * camera.aspect;
-        return { width: w, height: h };
-    }
+    /* ── Theme changes ── */
+    const mo = new MutationObserver(() => {
+        applyPalette();
+        if (!running) renderer.render(scene, camera);
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     function loop() {
         if (!running) return;
@@ -359,51 +395,48 @@ function initMedusae(canvas: HTMLCanvasElement): () => void {
         const t = clock.getElapsedTime();
         uniforms.uTime.value = t;
 
-        /* Cursor with Lissajous jitter (same as Medusae useFrame) */
         const { width, height } = getViewport();
         const jitterRadius = Math.min(width, height) * D.cursor.radius;
         const jx = (Math.sin(t * 0.35) + Math.sin(t * 0.77 + 1.2)) * 0.5;
         const jy = (Math.cos(t * 0.31) + Math.sin(t * 0.63 + 2.4)) * 0.5;
 
-        let targetX: number | null = null;
-        let targetY: number | null = null;
-
-        if (hovering) {
-            const baseX = (rawNdcX * width)  / 2;
-            const baseY = (rawNdcY * height) / 2;
-            const fs    = D.particles.cursorFollowStrength;
-            targetX = (baseX + jx * jitterRadius * D.cursor.strength) * fs;
-            targetY = (baseY + jy * jitterRadius * D.cursor.strength) * fs;
+        let baseX: number;
+        let baseY: number;
+        if (t - lastInput < D.idleAfter) {
+            baseX = (ndcX * width)  / 2;
+            baseY = (ndcY * height) / 2;
+        } else {
+            // Idle (and on touch screens between taps): slow orbit through the hero.
+            baseX = Math.sin(t * 0.17) * width  * 0.32;
+            baseY = Math.sin(t * 0.23 + 1.1) * height * 0.28;
         }
+        const targetX = baseX + jx * jitterRadius * D.cursor.strength;
+        const targetY = baseY + jy * jitterRadius * D.cursor.strength;
 
-        const cur = uniforms.uMouse.value as THREE.Vector2;
-        const df  = D.cursor.dragFactor;
-        if (targetX !== null && targetY !== null) {
-            cur.x += (targetX - cur.x) * df;
-            cur.y += (targetY - cur.y) * df;
-        }
+        const cur = uniforms.uMouse.value as Vector2;
+        cur.x += (targetX - cur.x) * D.cursor.dragFactor;
+        cur.y += (targetY - cur.y) * D.cursor.dragFactor;
 
         renderer.render(scene, camera);
     }
 
     if (reduceMotion) {
-        // Single static frame
-        uniforms.uTime.value = 0;
+        (uniforms.uMouse.value as Vector2).set(getViewport().width * 0.2, 0);
         renderer.render(scene, camera);
     } else {
-        rafId = requestAnimationFrame(loop);
+        start();
     }
 
-    /* ── Cleanup ── */
     return () => {
-        running = false;
-        cancelAnimationFrame(rafId);
-        window.removeEventListener('pointermove',       onPointerMove);
-        document.body.removeEventListener('pointerleave',  onPointerLeave);
-        document.body.removeEventListener('pointerenter',  onPointerEnter);
-        window.removeEventListener('resize',            onResize);
+        stop();
+        io.disconnect();
+        ro.disconnect();
+        mo.disconnect();
+        window.removeEventListener('pointermove', onPointer);
+        window.removeEventListener('pointerdown', onPointer);
         document.removeEventListener('visibilitychange', onVisibility);
-        geometry.dispose();
+        if (mesh) mesh.dispose();
+        if (geometry) geometry.dispose();
         material.dispose();
         renderer.dispose();
     };
@@ -413,10 +446,15 @@ function initMedusae(canvas: HTMLCanvasElement): () => void {
 let cleanup: (() => void) | null = null;
 
 function setup() {
-    const canvas = document.querySelector<HTMLCanvasElement>('.dotfield-canvas');
-    if (!canvas) return;
     if (cleanup) { cleanup(); cleanup = null; }
-    cleanup = initMedusae(canvas);
+    const root   = document.querySelector<HTMLElement>('.dotfield-root');
+    const canvas = root?.querySelector<HTMLCanvasElement>('.dotfield-canvas');
+    if (!root || !canvas) return;
+    try {
+        cleanup = initMedusae(root, canvas);
+    } catch {
+        root.remove(); // No WebGL: the hero stays on the plain background.
+    }
 }
 
 document.addEventListener('astro:page-load', setup);

@@ -4,6 +4,7 @@ import Hero from './Hero.astro';
 import Experience from './Experience.astro';
 import Projects from './Projects.astro';
 import Education from './Education.astro';
+import Certifications from './Certifications.astro';
 
 interface Props {
     lang: 'es' | 'en';
@@ -12,9 +13,10 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<Layout title="Victor Ruiz - Fullstack Developer Portfolio" description={lang === 'es' ? 'Victor Ruiz - Desarrollador Fullstack con experiencia en diseño, desarrollo y despliegue de aplicaciones web robustas.' : 'Victor Ruiz - Fullstack Developer with experience in designing, developing, and deploying robust web applications.'}>
+<Layout title={lang === 'es' ? 'Victor Ruiz — Ingeniero Cloud & Fullstack' : 'Victor Ruiz — Cloud & Fullstack Engineer'} description={lang === 'es' ? 'Victor Ruiz — Ingeniero Cloud & Fullstack. Opero, migro y optimizo plataformas en AWS (Well-Architected, landing zones, FinOps) y construyo herramientas open source para AWS.' : 'Victor Ruiz — Cloud & Fullstack Engineer. I run, migrate and optimize AWS platforms (Well-Architected, landing zones, FinOps) and build open source tools for AWS.'}>
     <Hero lang={lang} />
     <Experience lang={lang} />
     <Projects lang={lang} />
+    <Certifications lang={lang} />
     <Education lang={lang} />
 </Layout>

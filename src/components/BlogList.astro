@@ -17,15 +17,15 @@ const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDa
 ---
 
 {sortedPosts.length === 0 ? (
-    <div class="p-6 md:p-12 border border-dashed border-gray-200 rounded-2xl text-center">
+    <div class="p-6 md:p-12 border border-border rounded-2xl text-center">
         <div class="text-4xl mb-4">📝</div>
-        <p class="text-gray-400 font-medium">{t('blog.empty')}</p>
+        <p class="text-text-subtle font-medium">{t('blog.empty')}</p>
     </div>
 ) : (
     <div class="grid gap-8">
         {sortedPosts.map((post) => (
-            <article class="card-soft p-6 md:p-8 hover:border-black/10 transition-colors group">
-                <div class="flex flex-wrap items-center gap-2 md:gap-4 text-xs font-medium text-gray-400 mb-3 uppercase tracking-wider">
+            <article class="card-soft p-6 md:p-8  transition-colors group">
+                <div class="flex flex-wrap items-center gap-2 md:gap-4 text-xs font-medium text-text-subtle mb-3 uppercase tracking-wider">
                     <time datetime={post.data.pubDate.toISOString()} class="whitespace-nowrap">
                         {post.data.pubDate.toLocaleDateString(lang, {
                             year: 'numeric',
@@ -44,15 +44,15 @@ const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDa
                         </>
                     )}
                 </div>
-                <h2 class="text-2xl font-bold text-primary mb-3">
-                    <a href={`/${lang === 'es' ? 'blog' : 'en/blog'}/${post.slug}`} class="no-underline hover:text-black">
+                <h2 class="text-2xl font-bold text-text mb-3">
+                    <a href={`/${lang === 'es' ? 'blog' : 'en/blog'}/${post.slug}`} class="text-text no-underline hover:text-primary">
                         {post.data.title}
                     </a>
                 </h2>
                 <p class="text-text-muted leading-relaxed mb-6">
                     {post.data.description}
                 </p>
-                <a href={`/${lang === 'es' ? 'blog' : 'en/blog'}/${post.slug}`} class="btn-pill inline-flex items-center gap-2 group-hover:bg-primary group-hover:text-white group-hover:border-primary">
+                <a href={`/${lang === 'es' ? 'blog' : 'en/blog'}/${post.slug}`} class="btn-pill inline-flex items-center gap-2 group-hover:border-primary group-hover:text-primary">
                     {t('blog.readMore')} <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </a>
             </article>

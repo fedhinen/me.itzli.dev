@@ -1,78 +1,107 @@
 ---
-import { getCollection } from 'astro:content';
 import { useTranslations } from '../i18n/utils';
+import { loadCertifications, certificationsPath } from '../lib/certifications';
+import CertValidity from './certifications/CertValidity.astro';
+import TrackSteps from './certifications/TrackSteps.astro';
 
 interface Props {
     lang: 'es' | 'en';
 }
 
+const HOME_MAX_ISSUERS = 6;
+
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
-const certifications = await getCollection('certifications');
-const sorted = certifications
-    .filter((c) => c.data.featured !== false)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const dateFmt = new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-US', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-});
+const { groups, currentCount } = await loadCertifications();
+const shown = groups.slice(0, HOME_MAX_ISSUERS);
+const pagePath = certificationsPath(lang);
+const plural = (n: number) => `${n} ${n === 1 ? t('certifications.credential') : t('certifications.credentials')}`;
 ---
 
-{sorted.length > 0 && (
+{shown.length > 0 && (
     <section id="certifications" class="py-14 md:py-20 scroll-mt-20">
-        <div class="mb-10 md:mb-12">
-            <p class="eyebrow mb-3">03</p>
-            <h2 class="section-title">{t('section.certifications')}</h2>
-            <p class="text-text-muted mt-2">{t('certifications.description')}</p>
+        <div class="mb-10 md:mb-12 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <div>
+                <p class="eyebrow mb-3">03</p>
+                <h2 class="section-title">{t('section.certifications')}</h2>
+                <p class="text-text-muted mt-2">{t('certifications.description')}</p>
+            </div>
+            <a href={pagePath} class="btn-pill">
+                {t('certifications.viewAll')} <span class="font-mono text-xs text-text-subtle tabular-nums">({currentCount})</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-            {sorted.map((cert) => {
-                const Tag = cert.data.url ? 'a' : 'div';
-                const linkProps = cert.data.url
-                    ? { href: cert.data.url, target: '_blank', rel: 'noopener noreferrer' }
-                    : {};
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            {shown.map((group) => {
+                const top = group.top;
+                const entry = group.topEntry;
+                const onCard = entry.kind === 'track' ? entry.steps.length : 1;
+                const more = group.count - onCard;
                 return (
-                    <Tag {...linkProps} class="card-soft hover:border-primary group flex items-center gap-4 p-4 no-underline">
-                        <div class="w-16 h-16 shrink-0 grid place-items-center">
+                    <article class="card-soft flex flex-col p-5" aria-labelledby={`cert-home-${group.slug}`}>
+                        <header class="flex items-baseline justify-between gap-3">
+                            <h3 id={`cert-home-${group.slug}`} class="text-sm font-semibold text-text tracking-normal">
+                                {group.name}
+                                {group.via && (
+                                    <span class="font-normal text-text-subtle">{` · ${t('certifications.via')} ${group.via}`}</span>
+                                )}
+                            </h3>
+                            <span class="font-mono text-[11px] text-text-subtle tabular-nums whitespace-nowrap">{plural(group.count)}</span>
+                        </header>
+
+                        <div class="mt-4 flex items-start gap-4">
                             <img
-                                src={cert.data.image}
-                                alt={cert.data.name}
+                                src={top.data.image}
+                                alt=""
                                 width="64"
                                 height="64"
                                 loading="lazy"
                                 decoding="async"
-                                class="max-w-full max-h-full object-contain rounded-md transition-transform duration-300 group-hover:scale-105"
+                                class="w-16 h-16 shrink-0 object-contain"
                             />
-                        </div>
-                        <div class="min-w-0">
-                            <h3 class="text-[15px] font-semibold text-text leading-snug text-balance">{cert.data.name}</h3>
-                            <p class="text-sm text-text-muted mt-0.5 flex items-center gap-2 flex-wrap">
-                                {cert.data.issuer}
-                                {cert.data.earlyAdopter && (
-                                    <span class="font-mono text-[10px] uppercase tracking-wider text-accent-ink border border-accent/50 rounded px-1.5 py-px">
+                            <div class="min-w-0">
+                                <p class="text-[15px] font-semibold leading-snug text-text text-balance">{top.data.name}</p>
+                                {top.data.earlyAdopter && (
+                                    <span class="inline-block mt-1.5 text-[11px] font-medium text-accent-ink border border-accent/50 rounded px-1.5 py-px">
                                         {t('certifications.earlyAdopter')}
                                     </span>
                                 )}
-                            </p>
-                            <p class="font-mono text-[11px] text-text-subtle mt-1.5">
-                                {dateFmt.format(cert.data.date)}
-                                {cert.data.expires && ` — ${t('certifications.validUntil').toLowerCase()} ${dateFmt.format(cert.data.expires)}`}
-                            </p>
-                            {cert.data.url && (
-                                <span class="inline-flex items-center gap-1 text-xs font-medium text-text-subtle group-hover:text-primary transition-colors mt-1.5">
-                                    {t('certifications.view')}
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
-                                </span>
-                            )}
+                                <CertValidity cert={top} lang={lang} class="mt-1.5" />
+                            </div>
                         </div>
-                    </Tag>
+
+                        {entry.kind === 'track' && (
+                            <div class="mt-4">
+                                <TrackSteps name={entry.name} steps={entry.steps} lang={lang} />
+                            </div>
+                        )}
+
+                        <footer class="mt-auto pt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs font-medium">
+                            <a
+                                href={top.data.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 text-text-muted hover:text-primary no-underline"
+                                aria-label={`${t('certifications.view')}: ${top.data.name}`}
+                            >
+                                {t('certifications.view')}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+                            </a>
+                            {more > 0 && (
+                                <a
+                                    href={`${pagePath}#${group.slug}`}
+                                    class="inline-flex items-center gap-1 text-text-muted hover:text-primary no-underline tabular-nums"
+                                    aria-label={`+${more} ${t('certifications.moreFrom')} ${group.name}`}
+                                >
+                                    {`+${more} ${t('certifications.more')}`}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </a>
+                            )}
+                        </footer>
+                    </article>
                 );
             })}
         </div>
     </section>
 )}
-

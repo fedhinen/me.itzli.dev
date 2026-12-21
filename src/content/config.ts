@@ -34,14 +34,24 @@ const certifications = defineCollection({
     type: 'data',
     schema: z.object({
         name: z.string(),
+        /** Brand the credential is grouped under (e.g. Meta). */
         issuer: z.string(),
+        /** Platform that delivered it, when not the issuer (e.g. Coursera). */
+        via: z.string().optional(),
+        /** Official level; ranks credentials inside one issuer. */
+        tier: z.enum(['foundational', 'associate', 'professional', 'specialty', 'expert']).optional(),
+        /** Ordered program of levels (e.g. Fortinet NSE 1 → 2 → 3). */
+        track: z.object({
+            id: z.string(),
+            name: z.string(),
+            step: z.number().int().positive(),
+        }).optional(),
         image: z.string(),
-        url: z.string().url().optional(),
+        url: z.string().url(),
         date: z.coerce.date(),
         expires: z.coerce.date().optional(),
         credentialId: z.string().optional(),
         earlyAdopter: z.boolean().default(false),
-        featured: z.boolean().default(true),
     })
 });
 

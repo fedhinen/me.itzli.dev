@@ -1,0 +1,41 @@
+---
+import { useTranslations } from '../../i18n/utils';
+import { statusOf, dateFormatter, type Cert } from '../../lib/certifications';
+
+interface Props {
+    cert: Cert;
+    lang: 'es' | 'en';
+    /** Prefix the line with the date earned. */
+    earned?: boolean;
+    class?: string;
+}
+
+const { cert, lang, earned = false, class: className = '' } = Astro.props;
+const t = useTranslations(lang);
+const fmt = dateFormatter(lang);
+const status = statusOf(cert);
+const expires = cert.data.expires ? fmt.format(cert.data.expires) : '';
+---
+
+<p class:list={['validity font-mono text-[11px] leading-relaxed text-text-muted tabular-nums', className]}>
+    {earned && (
+        <>
+            <span class="whitespace-nowrap">{`${t('certifications.earned')} ${fmt.format(cert.data.date)}`}</span>
+            <span class="sep" aria-hidden="true">{' · '}</span>
+        </>
+    )}
+    {status === 'active' && <span class="whitespace-nowrap">{`${t('certifications.validUntil')} ${expires}`}</span>}
+    {status === 'lifetime' && <span class="whitespace-nowrap">{t('certifications.noExpiry')}</span>}
+    {status === 'expiring' && (
+        <span class="whitespace-nowrap text-accent-ink font-medium">{`${t('certifications.expiresSoon')} · ${expires}`}</span>
+    )}
+    {status === 'expired' && <span class="whitespace-nowrap">{`${t('certifications.expired')} ${expires}`}</span>}
+</p>
+
+<style>
+    /* Phone: earned and validity on their own lines, no dangling separator. */
+    @media (max-width: 639px) {
+        .validity { display: flex; flex-direction: column; }
+        .validity .sep { display: none; }
+    }
+</style>

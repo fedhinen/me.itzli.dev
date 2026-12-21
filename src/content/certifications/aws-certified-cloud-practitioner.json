@@ -1,9 +1,9 @@
 {
   "name": "AWS Certified Cloud Practitioner",
   "issuer": "Amazon Web Services",
+  "tier": "foundational",
   "image": "/assets/certifications/aws-certified-cloud-practitioner.png",
   "date": "2026-07-16",
   "expires": "2029-07-16",
-  "featured": true,
   "url": "https://cp.certmetrics.com/amazon/en/public/verify/credential/cdac7d892369457ca7770a4f6c5b95c0"
 }

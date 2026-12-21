@@ -1,10 +1,15 @@
 {
   "name": "Fortinet NSE 3 Certified in Cybersecurity",
   "issuer": "Fortinet",
+  "tier": "foundational",
+  "track": {
+    "id": "fortinet-nse",
+    "name": "NSE",
+    "step": 3
+  },
   "image": "/assets/certifications/fortinet-nse-3-cybersecurity.png",
   "date": "2026-08-24",
   "expires": "2028-08-24",
   "credentialId": "1515789575VR",
-  "featured": true,
   "url": "https://training.fortinet.com/admin/tool/certificate/index.php?code=1515789575VR"
 }

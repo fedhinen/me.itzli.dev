@@ -25,6 +25,7 @@ const { title, description = lang === 'es'
 
 const homeLink = lang === 'es' ? '/' : '/en';
 const blogLink = lang === 'es' ? '/blog' : '/en/blog';
+const certificationsLink = lang === 'es' ? '/certifications' : '/en/certifications';
 
 // SEO: Canonical URL
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -157,7 +158,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
                 <nav class="site-nav flex gap-0.5 md:gap-1 text-xs md:text-sm font-medium items-center px-1.5 py-1.5 rounded-full border border-border" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
                     <a href={`${homeLink}#experience`} class="nav-link inline-flex">{t('nav.experience')}</a>
                     <a href={`${homeLink}#projects`} class="nav-link inline-flex">{t('nav.projects')}</a>
-                    <a href={`${homeLink}#certifications`} class="nav-link hidden md:inline-flex">{t('nav.certifications')}</a>
+                    <a href={certificationsLink} class="nav-link hidden md:inline-flex">{t('nav.certifications')}</a>
                     <a href={blogLink} class="nav-link inline-flex">{t('nav.blog')}</a>
                     <span class="w-px h-4 bg-border mx-1" aria-hidden="true"></span>
                     <a href="/" class={`lang-link inline-flex ${lang === 'es' ? 'is-current' : ''}`} aria-label="Español" aria-current={lang === 'es' ? 'true' : undefined}>ES</a>

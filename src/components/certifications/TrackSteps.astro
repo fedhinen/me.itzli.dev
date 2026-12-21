@@ -1,0 +1,71 @@
+---
+import { useTranslations } from '../../i18n/utils';
+import type { Cert } from '../../lib/certifications';
+
+interface Props {
+    name: string;
+    steps: Cert[];
+    lang: 'es' | 'en';
+}
+
+const { name, steps, lang } = Astro.props;
+const t = useTranslations(lang);
+const last = steps.length - 1;
+---
+
+<div class="track-steps flex items-center gap-3">
+    <span class="font-mono text-[11px] text-text-subtle">{name}</span>
+    <ol class="flex items-center" aria-label={`${t('certifications.progression')} ${name}`}>
+        {steps.map((cert, i) => (
+            <li class="flex items-center">
+                {i > 0 && <span class="step-rail" aria-hidden="true"></span>}
+                <a
+                    href={cert.data.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class:list={['step-dot', i === last && 'is-top']}
+                    aria-label={`${t('certifications.verify')} ${name} ${cert.data.track!.step}`}
+                    title={cert.data.name}
+                >
+                    {cert.data.track!.step}
+                </a>
+            </li>
+        ))}
+    </ol>
+</div>
+
+<style>
+    .step-dot {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9999px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .step-dot:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+    .step-dot.is-top {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: var(--on-primary);
+    }
+    .step-dot.is-top:hover {
+        background: var(--primary-hover);
+        color: var(--on-primary);
+    }
+    .step-rail {
+        width: 1rem;
+        height: 1px;
+        background: var(--border-strong);
+    }
+</style>

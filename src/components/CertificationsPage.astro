@@ -1,0 +1,215 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { useTranslations } from '../i18n/utils';
+import { loadCertifications, type Cert } from '../lib/certifications';
+import CertValidity from './certifications/CertValidity.astro';
+
+interface Props {
+    lang: 'es' | 'en';
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { groups, expired, currentCount } = await loadCertifications();
+const plural = (n: number) => `${n} ${n === 1 ? t('certifications.credential') : t('certifications.credentials')}`;
+const description =
+    lang === 'es'
+        ? `Certificaciones de Victor Ruiz en ${groups.map((g) => g.name).join(', ')}, con enlace a la verificación oficial.`
+        : `Victor Ruiz's certifications from ${groups.map((g) => g.name).join(', ')}, each linked to its official verification.`;
+---
+
+<Layout title={`Victor Ruiz — ${t('section.certifications')}`} description={description}>
+    <div class="w-full mt-10 md:mt-16 mb-12">
+        <header class="max-w-2xl">
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-text">{t('section.certifications')}</h1>
+            <p class="text-text-muted text-lg mt-4 text-pretty">{t('certifications.page.description')}</p>
+            <p class="font-mono text-xs text-text-subtle mt-4 tabular-nums">
+                {currentCount} {t('certifications.active')}<span aria-hidden="true"> · </span>{groups.length} {t('certifications.issuers')}
+            </p>
+        </header>
+
+        {groups.length > 1 && (
+            <nav class="mt-8 flex flex-wrap gap-2" aria-label={t('certifications.issuers')}>
+                {groups.map((g) => (
+                    <a href={`#${g.slug}`} class="btn-pill">
+                        {g.name}
+                        <span class="font-mono text-[11px] text-text-subtle tabular-nums">{g.count}</span>
+                    </a>
+                ))}
+            </nav>
+        )}
+
+        {groups.map((group) => (
+            <section id={group.slug} class="issuer scroll-mt-24 mt-14 md:mt-16" aria-labelledby={`h-${group.slug}`}>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4 border-b border-border">
+                    <h2 id={`h-${group.slug}`} class="text-2xl md:text-3xl font-bold tracking-tight text-text">
+                        {group.name}
+                        {group.via && (
+                            <span class="text-base font-normal text-text-subtle">{` · ${t('certifications.via')} ${group.via}`}</span>
+                        )}
+                    </h2>
+                    <span class="font-mono text-xs text-text-subtle tabular-nums">{plural(group.count)}</span>
+                </div>
+
+                <ul class="divide-y divide-border">
+                    {group.entries.map((entry) =>
+                        entry.kind === 'single' ? (
+                            <li class="py-6 md:py-7">
+                                <div class="cert-row">
+                                    <img src={entry.cert.data.image} alt="" width="72" height="72" loading="lazy" decoding="async" class="w-16 h-16 md:w-[72px] md:h-[72px] object-contain" />
+                                    <div class="min-w-0">
+                                        <h3 class="text-lg font-semibold leading-snug text-text text-balance">{entry.cert.data.name}</h3>
+                                        {entry.cert.data.earlyAdopter && (
+                                            <span class="inline-block mt-1.5 text-[11px] font-medium text-accent-ink border border-accent/50 rounded px-1.5 py-px">
+                                                {t('certifications.earlyAdopter')}
+                                            </span>
+                                        )}
+                                        <CertValidity cert={entry.cert} lang={lang} earned class="mt-1.5" />
+                                        {entry.cert.data.credentialId && (
+                                            <p class="font-mono text-[11px] text-text-muted">{t('certifications.id')} {entry.cert.data.credentialId}</p>
+                                        )}
+                                    </div>
+                                    <a href={entry.cert.data.url} target="_blank" rel="noopener noreferrer" class="verify-link btn-pill" aria-label={`${t('certifications.view')}: ${entry.cert.data.name}`}>
+                                        {t('certifications.view')}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+                                    </a>
+                                </div>
+                            </li>
+                        ) : (
+                            <li class="py-6 md:py-7">
+                                <h3 class="text-lg font-semibold leading-snug text-text">
+                                    {`${group.name} ${entry.name}`}
+                                </h3>
+                                <ol class="ladder mt-5" aria-label={`${t('certifications.progression')} ${entry.name}`}>
+                                    {entry.steps.map((cert: Cert, i: number) => (
+                                        <li class:list={['ladder-step', i === entry.steps.length - 1 && 'is-top']}>
+                                            <div class="ladder-node">
+                                                <img src={cert.data.image} alt="" width="64" height="64" loading="lazy" decoding="async" class="w-14 h-14 md:w-16 md:h-16 object-contain" />
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-[15px] font-semibold leading-snug text-text text-balance">{cert.data.name}</p>
+                                                <CertValidity cert={cert} lang={lang} earned class="mt-1" />
+                                                {cert.data.credentialId && (
+                                                    <p class="font-mono text-[11px] text-text-muted">{t('certifications.id')} {cert.data.credentialId}</p>
+                                                )}
+                                                <a href={cert.data.url} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-text-muted hover:text-primary no-underline" aria-label={`${t('certifications.view')}: ${cert.data.name}`}>
+                                                    {t('certifications.view')}
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+                                                </a>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </li>
+                        )
+                    )}
+                </ul>
+            </section>
+        ))}
+
+        {expired.length > 0 && (
+            <section id="history" class="scroll-mt-24 mt-16 md:mt-20" aria-labelledby="h-history">
+                <div class="pb-4 border-b border-border">
+                    <h2 id="h-history" class="text-2xl font-bold tracking-tight text-text">{t('certifications.history')}</h2>
+                    <p class="text-text-muted mt-1 text-sm">{t('certifications.history.description')}</p>
+                </div>
+                <ul class="divide-y divide-border">
+                    {expired.map((cert) => (
+                        <li class="py-5 cert-row is-expired">
+                            <img src={cert.data.image} alt="" width="56" height="56" loading="lazy" decoding="async" class="w-12 h-12 object-contain grayscale opacity-70" />
+                            <div class="min-w-0">
+                                <h3 class="text-base font-semibold leading-snug text-text-muted">{cert.data.name}</h3>
+                                <p class="text-sm text-text-subtle">{cert.data.issuer}</p>
+                                <CertValidity cert={cert} lang={lang} earned class="mt-1" />
+                            </div>
+                            <a href={cert.data.url} target="_blank" rel="noopener noreferrer" class="verify-link text-xs font-medium text-text-muted hover:text-primary no-underline" aria-label={`${t('certifications.view')}: ${cert.data.name}`}>
+                                {t('certifications.view')}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        )}
+    </div>
+</Layout>
+
+<style>
+    .cert-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 1.25rem;
+        row-gap: 0.75rem;
+        align-items: start;
+    }
+    .cert-row .verify-link {
+        grid-column: 2;
+        justify-self: start;
+    }
+    @media (min-width: 640px) {
+        .cert-row {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+        }
+        .cert-row .verify-link {
+            grid-column: 3;
+        }
+    }
+
+    /* Ladder: levels of one program, joined by a rail through the badges. */
+    .ladder {
+        display: grid;
+        gap: 1.5rem;
+    }
+    .ladder-step {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 1.25rem;
+        align-items: start;
+    }
+    .ladder-node {
+        position: relative;
+        z-index: 1;
+        padding: 0.25rem;
+        border-radius: 1rem;
+        background: var(--bg);
+        border: 1px solid transparent;
+    }
+    .ladder-step.is-top .ladder-node {
+        border-color: var(--primary);
+        background: var(--surface);
+    }
+    /* Vertical rail on small screens */
+    .ladder-step:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: calc(0.25rem + 1.75rem);
+        top: 4rem;
+        bottom: -1.5rem;
+        width: 1px;
+        background: color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+    @media (min-width: 768px) {
+        .ladder {
+            grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+            grid-auto-flow: column;
+            gap: 2rem;
+        }
+        .ladder-step {
+            grid-template-columns: 1fr;
+            row-gap: 0.875rem;
+        }
+        .ladder-node {
+            justify-self: start;
+        }
+        /* Horizontal rail on wide screens */
+        .ladder-step:not(:last-child)::before {
+            left: 5rem;
+            right: -2rem;
+            top: calc(0.25rem + 2rem);
+            bottom: auto;
+            width: auto;
+            height: 1px;
+        }
+    }
+</style>

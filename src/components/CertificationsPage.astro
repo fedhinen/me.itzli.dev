@@ -88,7 +88,7 @@ const description =
                                             </div>
                                             <div class="min-w-0">
                                                 <p class="text-body font-semibold leading-snug text-text text-balance">{cert.data.name}</p>
-                                                <CertValidity cert={cert} lang={lang} earned class="mt-1" />
+                                                <CertValidity cert={cert} lang={lang} earned stacked class="mt-1" />
                                                 {cert.data.credentialId && (
                                                     <p class="font-mono text-meta text-text-muted">{t('certifications.id')} {cert.data.credentialId}</p>
                                                 )}

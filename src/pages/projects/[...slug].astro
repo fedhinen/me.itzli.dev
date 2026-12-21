@@ -22,7 +22,7 @@ const homeLink = '/';
 <Layout title={`${project.data.title} — Victor Ruiz`} description={project.data.description}>
     <div class="max-w-3xl mx-auto w-full py-10 md:py-16">
         <header class="mb-12 md:mb-16">
-            <a href={`${homeLink}#projects`} class="eyebrow no-underline hover:text-primary">&larr; {t('nav.projects')}</a>
+            <a href={`${homeLink}#projects`} class="eyebrow inline-flex items-center gap-1.5 no-underline hover:text-primary"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> {t('nav.projects')}</a>
 
             <div class="mt-6 flex items-center gap-5">
                 {project.data.logo && (

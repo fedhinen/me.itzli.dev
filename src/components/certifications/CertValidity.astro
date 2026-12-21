@@ -7,17 +7,19 @@ interface Props {
     lang: 'es' | 'en';
     /** Prefix the line with the date earned. */
     earned?: boolean;
+    /** Earned and validity on separate lines at every width (narrow columns). */
+    stacked?: boolean;
     class?: string;
 }
 
-const { cert, lang, earned = false, class: className = '' } = Astro.props;
+const { cert, lang, earned = false, stacked = false, class: className = '' } = Astro.props;
 const t = useTranslations(lang);
 const fmt = dateFormatter(lang);
 const status = statusOf(cert);
 const expires = cert.data.expires ? fmt.format(cert.data.expires) : '';
 ---
 
-<p class:list={['validity font-mono text-meta leading-relaxed text-text-muted tabular-nums', className]}>
+<p class:list={['validity font-mono text-meta leading-relaxed text-text-muted tabular-nums', stacked && 'is-stacked', className]}>
     {earned && (
         <>
             <span class="whitespace-nowrap">{`${t('certifications.earned')} ${fmt.format(cert.data.date)}`}</span>
@@ -34,6 +36,8 @@ const expires = cert.data.expires ? fmt.format(cert.data.expires) : '';
 
 <style>
     /* Phone: earned and validity on their own lines, no dangling separator. */
+    .validity.is-stacked { display: flex; flex-direction: column; }
+    .validity.is-stacked .sep { display: none; }
     @media (max-width: 639px) {
         .validity { display: flex; flex-direction: column; }
         .validity .sep { display: none; }

@@ -98,6 +98,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 
 		<!-- Favicon -->
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -197,8 +198,16 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
              From md up it is one sticky row. -->
         <header class="md:sticky top-0 z-40 w-full">
             <div class="max-w-5xl mx-auto px-4 md:px-8 py-2 md:py-4 flex justify-between items-center gap-3">
-                <a href={homeLink} {...en(undefined, '/en')} class="brand-link font-mono text-small font-medium text-text no-underline hover:text-primary transition-colors tracking-tight" aria-label="Victor Ruiz">
-                    <span class="text-accent">~/</span>vr
+                <a href={homeLink} {...en(undefined, '/en')} class="brand-link text-text no-underline hover:text-primary transition-colors" aria-label="itzli · Victor Ruiz">
+                    <!-- Master: ~/Desktop/itzli/brand/master/itzli-horizontal.svg (built by brand/build.py) -->
+                    <svg class="h-8 w-auto" viewBox="84 12 400 236" fill="currentColor" aria-hidden="true">
+                        <path fill="var(--tint-ink)" d="M128 16L134.76 41.24 160 48 134.76 54.76 128 80 121.24 54.76 96 48 121.24 41.24Z"/>
+                        <path d="M90 108L121 99.69 156.75 186.01 156 194 128 242.5 100 194Z"/>
+                        <path d="M133.6 96.32L166 87.64 159.34 158.45Z"/>
+                        <g transform="translate(196 22) scale(0.92)">
+                            <path d="M28 72L40 51.22 52 72 40 92.78ZM28 117.86L52 104V200H28ZM78 74.86L102 61V104H126V128H102V200H78V128H64V104H78ZM140 104H220V124L168 176H220V200H140V180L192 128H140ZM236 61.86L260 48V200H236ZM276 72L288 51.22 300 72 288 92.78ZM276 117.86L300 104V200H276Z"/>
+                        </g>
+                    </svg>
                 </a>
                 <div data-print-hide class="site-nav flex gap-1 text-small font-medium items-center px-1.5 py-1.5 rounded-full border border-border">
                     <nav class="hidden md:flex gap-1 items-center" aria-label={t('nav.label')} {...en(undefined, undefined, ui.en['nav.label'])}>

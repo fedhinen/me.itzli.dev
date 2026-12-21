@@ -1,0 +1,158 @@
+---
+/**
+ * GitHub Pages answers every missing URL, in either language, with this one
+ * file. It is built in Spanish and carries the English copy beside it; the
+ * script at the top of <main> picks the language from the URL before paint.
+ */
+import Layout from '../layouts/Layout.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import { useTranslations } from '../i18n/utils';
+import { site } from '../lib/site';
+
+const langs = ['es', 'en'] as const;
+const copy = langs.map((lang) => {
+    const t = useTranslations(lang);
+    const base = lang === 'es' ? '' : '/en';
+    return {
+        lang,
+        t,
+        // `section` matches the first path segment of the missing URL, so the
+        // closest real place can be lifted to the top of the list.
+        links: [
+            { section: '', href: base || '/', label: t('notFound.home'), hint: t('notFound.homeHint') },
+            { section: 'certifications', href: `${base}/certifications`, label: t('notFound.certifications'), hint: t('notFound.certificationsHint') },
+            { section: 'projects', href: `${base}/projects`, label: t('notFound.projects'), hint: t('notFound.projectsHint') },
+        ],
+    };
+});
+---
+
+<Layout title="Victor Ruiz — 404" notFound>
+    <script is:inline data-astro-rerun>
+        (function () {
+            var path = location.pathname;
+            if (!/^\/en(\/|$)/.test(path)) return;
+            var root = document.documentElement;
+            root.lang = 'en';
+            root.dataset.pageLang = 'en';
+            document.title = 'Victor Ruiz — 404';
+            function swap() {
+                document.querySelectorAll('[data-en-text]').forEach(function (el) { el.textContent = el.getAttribute('data-en-text'); });
+                document.querySelectorAll('[data-en-href]').forEach(function (el) { el.setAttribute('href', el.getAttribute('data-en-href')); });
+                document.querySelectorAll('[data-en-label]').forEach(function (el) {
+                    el.setAttribute('aria-label', el.getAttribute('data-en-label'));
+                    if (el.hasAttribute('title')) el.setAttribute('title', el.getAttribute('data-en-label'));
+                });
+                document.querySelectorAll('.lang-link').forEach(function (el) {
+                    var isEn = el.getAttribute('hreflang') === 'en';
+                    el.classList.toggle('is-current', isEn);
+                    if (isEn) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+                });
+            }
+            // The header is already parsed when this runs; the footer is not yet.
+            swap();
+            document.addEventListener('DOMContentLoaded', swap, { once: true });
+            if (document.readyState !== 'loading') swap();
+        })();
+    </script>
+
+    {copy.map(({ lang, t, links }) => (
+        <div class="nf w-full max-w-2xl mt-10 md:mt-16 mb-16" data-lang-block={lang} lang={lang}>
+            <header>
+                <h1 class="page-title text-balance">{t('notFound.title')}</h1>
+                <p class="page-lede">{t('notFound.lede')}</p>
+                <p class="nf-requested font-mono text-meta text-text-subtle mt-4 tabular-nums" hidden>
+                    <span class="sr-only">{t('notFound.requested')}: </span>
+                    404<span aria-hidden="true"> · </span><span class="nf-path" data-requested-path></span>
+                </p>
+            </header>
+
+            <ul class="nf-list mt-10 border-t border-border" role="list">
+                {links.map((l) => (
+                    <li class="border-b border-border" data-section={l.section}>
+                        <a href={l.href} class="nf-row group">
+                            <span class="min-w-0">
+                                <span class="block text-body font-semibold text-text group-hover:text-primary transition-colors">{l.label}</span>
+                                <span class="block text-small text-text-muted text-pretty">{l.hint}</span>
+                            </span>
+                            <svg class="nf-arrow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+
+            <div class="mt-10 text-small text-text-muted">
+                <p class="text-pretty">{t('notFound.report')}</p>
+                <span class="mail-join inline-flex mt-3">
+                    <a href={`mailto:${site.email}?subject=${encodeURIComponent(lang === 'es' ? 'Enlace roto en me.itzli.dev' : 'Broken link on me.itzli.dev')}`} class="btn-pill" data-report-link>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                        {t('hero.cta.email')}
+                    </a>
+                    <CopyEmail value={site.email} lang={lang} variant="pill" />
+                </span>
+            </div>
+        </div>
+    ))}
+
+    <script is:inline data-astro-rerun>
+        (function () {
+            var path = location.pathname;
+            var shown = path;
+            try { shown = decodeURI(path); } catch (e) {}
+            // First segment after the optional /en, e.g. "projects" for /en/projects/foo.
+            var section = (path.replace(/^\/en(?=\/|$)/, '').split('/')[1] || '').toLowerCase();
+            document.querySelectorAll('.nf').forEach(function (block) {
+                var line = block.querySelector('.nf-requested');
+                var slot = block.querySelector('[data-requested-path]');
+                if (line && slot && path !== '/404' && path !== '/404.html') {
+                    slot.textContent = shown;
+                    line.hidden = false;
+                }
+                // Lift the closest real section to the top of the list.
+                var list = block.querySelector('.nf-list');
+                var match = section && list && list.querySelector('[data-section="' + section.replace(/[^a-z-]/g, '') + '"]');
+                if (match && match !== list.firstElementChild) list.prepend(match);
+                // The report email names the broken address.
+                var report = block.querySelector('[data-report-link]');
+                if (report) {
+                    var label = block.getAttribute('lang') === 'en' ? 'Broken address: ' : 'Dirección rota: ';
+                    report.setAttribute('href', report.getAttribute('href') + '&body=' + encodeURIComponent(label + location.href));
+                }
+            });
+        })();
+    </script>
+</Layout>
+
+<style>
+    /* Spanish unless the missing URL was under /en (set before paint above). */
+    .nf[data-lang-block="en"] { display: none; }
+    :global(html[data-page-lang="en"]) .nf[data-lang-block="en"] { display: block; }
+    :global(html[data-page-lang="en"]) .nf[data-lang-block="es"] { display: none; }
+
+    .nf-path {
+        overflow-wrap: anywhere;
+    }
+    /* Same directory rows as the contact block: places, not cards. */
+    .nf-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0.25rem;
+        text-decoration: none;
+        border-radius: 0.5rem;
+    }
+    .nf-arrow {
+        color: var(--text-subtle);
+        transition: color 0.2s ease, transform 0.2s var(--ease-out);
+    }
+    .nf-row:hover .nf-arrow,
+    .nf-row:focus-visible .nf-arrow {
+        color: var(--primary);
+        transform: translateX(2px);
+    }
+    .mail-join:has(.copy-btn:not([hidden])) > a {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+</style>

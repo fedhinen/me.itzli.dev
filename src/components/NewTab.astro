@@ -1,0 +1,25 @@
+---
+/**
+ * The cue for a link that opens a new tab: a small ↗ for the eye and, unless the
+ * link names itself with aria-label (append t('a11y.newTab') there instead), the
+ * same fact in words for screen readers.
+ */
+import { useTranslations } from '../i18n/utils';
+import { ui } from '../i18n/ui';
+
+interface Props {
+    lang: 'es' | 'en';
+    /** Icon edge in px. */
+    size?: number;
+    /** Render the screen-reader text. Off when the link has its own aria-label. */
+    text?: boolean;
+    /** Only on the 404 (built in Spanish): let its script swap the text to English. */
+    swapEn?: boolean;
+    class?: string;
+}
+
+const { lang, size = 12, text = true, swapEn = false, class: className = '' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<svg class:list={['shrink-0', className]} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>{text && <span class="sr-only" {...(swapEn ? { 'data-en-text': ` ${ui.en['a11y.newTab']}` } : {})}>{` ${t('a11y.newTab')}`}</span>}

@@ -1,6 +1,8 @@
 ---
+import NewTab from '../components/NewTab.astro';
 import '../styles/global.css';
 import { getLangFromUrl, useTranslations, alternatePath } from '../i18n/utils';
+import { ui } from '../i18n/ui';
 import { ClientRouter } from 'astro:transitions';
 import { site, displayUrl } from '../lib/site';
 
@@ -13,9 +15,14 @@ interface Props {
         modifiedTime?: string;
         tags?: string[];
     };
+    /** The 404 page: one file answers every missing URL in both languages. */
+    notFound?: boolean;
 }
 
-const lang = getLangFromUrl(Astro.url);
+const { notFound = false } = Astro.props;
+// The 404 is built once (as Spanish) and switches to English in the browser
+// when the missing URL is under /en; see `en()` below.
+const lang = notFound ? 'es' : getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const { title, description = lang === 'es' 
     ? "Victor Ruiz - Ingeniero Cloud & Fullstack | Portfolio"
@@ -23,9 +30,11 @@ const { title, description = lang === 'es'
     ogImage,
     article
 } = Astro.props;
+/** On the 404 only: the English text/href a chrome element swaps to under /en. */
+const en = (text?: string, href?: string, label?: string) =>
+    notFound ? { 'data-en-text': text, 'data-en-href': href, 'data-en-label': label } : {};
 
 const homeLink = lang === 'es' ? '/' : '/en';
-const blogLink = lang === 'es' ? '/blog' : '/en/blog';
 const certificationsLink = lang === 'es' ? '/certifications' : '/en/certifications';
 
 // SEO: Canonical URL
@@ -33,13 +42,16 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Same page in each language: drives the ES/EN switch and the hreflang tags.
 const currentPath = Astro.url.pathname;
-const esAlt = alternatePath(currentPath, 'es');
-const enAlt = alternatePath(currentPath, 'en');
+const esAlt = notFound ? { path: '/', exact: false } : alternatePath(currentPath, 'es');
+const enAlt = notFound ? { path: '/en', exact: false } : alternatePath(currentPath, 'en');
 // Only announce alternates that are true translations of this page.
-const hasAlternates = esAlt.exact && enAlt.exact;
+const hasAlternates = !notFound && esAlt.exact && enAlt.exact;
 const section = (p: string) => currentPath.replace(/^\/en(?=\/|$)/, '').startsWith(p);
+// Home only: section links follow the scroll (see initScrollSpy).
+const isHome = !notFound && currentPath.replace(/^\/en(?=\/|$)/, '').replace(/\/$/, '') === '';
+const spy = (id: string) => (isHome ? { 'data-spy': id } : {});
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://fedhinen.me';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://me.itzli.dev';
 const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 ---
 
@@ -53,7 +65,9 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<meta name="author" content="Victor Ruiz" />
-		<link rel="canonical" href={canonicalURL.toString()} />
+		{notFound
+			? <meta name="robots" content="noindex" />
+			: <link rel="canonical" href={canonicalURL.toString()} />}
 
 		<!-- SEO: Hreflang alternates for i18n -->
 		{hasAlternates && (
@@ -88,17 +102,28 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
-		<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
+		<!-- Follows the site theme, not the OS: the script below sets it before paint. -->
+		<meta name="theme-color" content="#F3F4F6" />
 
 		<!-- Theme: applied before paint to avoid a flash -->
 		<script is:inline>
 			(function () {
+				// One place keeps every theme surface in step: the data-theme
+				// attribute, the browser bar colour (= --bg) and the toggle's state.
+				var BAR = { light: '#F3F4F6', dark: '#111827' };
+				function setTheme(doc, theme) {
+					doc.documentElement.dataset.theme = theme;
+					var meta = doc.querySelector('meta[name="theme-color"]');
+					if (meta) meta.setAttribute('content', BAR[theme]);
+					var btn = doc.querySelector('[data-theme-toggle]');
+					if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+				}
+				window.__setTheme = function (theme) { setTheme(document, theme); };
 				function apply(doc) {
 					var stored = null;
 					try { stored = localStorage.getItem('theme'); } catch (e) {}
 					var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-					doc.documentElement.dataset.theme = dark ? 'dark' : 'light';
+					setTheme(doc, dark ? 'dark' : 'light');
 				}
 				apply(document);
 				document.addEventListener('astro:before-swap', function (e) {
@@ -129,10 +154,10 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 		<!-- Fonts (swap ensures text visible during load) -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Schibsted+Grotesk:wght@600..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
 		<!-- SEO: Structured Data (JSON-LD) -->
-		{!article && (
+		{!article && !notFound && (
 			<script type="application/ld+json" set:html={JSON.stringify({
 				"@context": "https://schema.org",
 				"@type": "Person",
@@ -165,28 +190,39 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 		)}
 	</head>
 	<body class="bg-bg text-text min-h-screen flex flex-col relative overflow-x-hidden">
-        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-pill-primary">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-pill-primary" {...en('Skip to content')}>{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
 
-        <header class="sticky top-0 z-40 w-full">
-            <div class="max-w-5xl mx-auto px-4 md:px-8 py-3 md:py-4 flex justify-between items-center gap-3">
-                <a href={homeLink} class="font-mono text-small font-medium text-text no-underline hover:text-primary transition-colors tracking-tight" aria-label="Victor Ruiz">
+        <!-- Below md the header splits in two: the brand + language/theme row
+             scrolls away, the section links stay pinned in their own bar.
+             From md up it is one sticky row. -->
+        <header class="md:sticky top-0 z-40 w-full">
+            <div class="max-w-5xl mx-auto px-4 md:px-8 py-2 md:py-4 flex justify-between items-center gap-3">
+                <a href={homeLink} {...en(undefined, '/en')} class="brand-link font-mono text-small font-medium text-text no-underline hover:text-primary transition-colors tracking-tight" aria-label="Victor Ruiz">
                     <span class="text-accent">~/</span>vr
                 </a>
-                <nav class="site-nav flex gap-0.5 md:gap-1 text-meta sm:text-small font-medium items-center px-1.5 py-1.5 rounded-full border border-border" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
-                    <a href={`${homeLink}#experience`} class="nav-link inline-flex">{t('nav.experience')}</a>
-                    <a href={`${homeLink}#projects`} class="nav-link inline-flex" aria-current={section('/projects') ? 'page' : undefined}>{t('nav.projects')}</a>
-                    <a href={certificationsLink} class="nav-link hidden md:inline-flex" aria-current={section('/certifications') ? 'page' : undefined}>{t('nav.certifications')}</a>
-                    <a href={blogLink} class="nav-link inline-flex" aria-current={section('/blog') ? 'page' : undefined}>{t('nav.blog')}</a>
-                    <span class="w-px h-4 bg-border mx-1" aria-hidden="true"></span>
-                    <a href={esAlt.path} hreflang="es" class={`lang-link inline-flex ${lang === 'es' ? 'is-current' : ''}`} aria-label="Español" aria-current={lang === 'es' ? 'true' : undefined}>ES</a>
-                    <a href={enAlt.path} hreflang="en" class={`lang-link inline-flex ${lang === 'en' ? 'is-current' : ''}`} aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
-                    <button type="button" class="theme-toggle" data-theme-toggle aria-label={t('theme.toggle')} title={t('theme.toggle')}>
+                <div data-print-hide class="site-nav flex gap-1 text-small font-medium items-center px-1.5 py-1.5 rounded-full border border-border">
+                    <nav class="hidden md:flex gap-1 items-center" aria-label={t('nav.label')} {...en(undefined, undefined, ui.en['nav.label'])}>
+                        <a href={`${homeLink}#experience`} {...en(ui.en['nav.experience'], '/en#experience')} {...spy('experience')} class="nav-link inline-flex">{t('nav.experience')}</a>
+                        <a href={certificationsLink} {...en(ui.en['nav.certifications'], '/en/certifications')} {...spy('certifications')} class="nav-link inline-flex" aria-current={section('/certifications') ? 'page' : undefined}>{t('nav.certifications')}</a>
+                        <a href={`${homeLink}#projects`} {...en(ui.en['nav.projects'], '/en#projects')} {...spy('projects')} class="nav-link inline-flex" aria-current={section('/projects') ? 'page' : undefined}>{t('nav.projects')}</a>
+                    </nav>
+                    <span class="hidden md:block w-px h-4 bg-border mx-1" aria-hidden="true"></span>
+                    <a href={esAlt.path} data-keep-hash={esAlt.exact ? '' : undefined} hreflang="es" class={`lang-link inline-flex ${lang === 'es' ? 'is-current' : ''}`} aria-label="Español" aria-current={lang === 'es' ? 'true' : undefined}>ES</a>
+                    <a href={enAlt.path} data-keep-hash={enAlt.exact ? '' : undefined} hreflang="en" class={`lang-link inline-flex ${lang === 'en' ? 'is-current' : ''}`} aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label={t('theme.dark')} title={t('theme.dark')} {...en(undefined, undefined, ui.en['theme.dark'])}>
                         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                         <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     </button>
-                </nav>
+                </div>
             </div>
         </header>
+        <nav data-print-hide class="mobile-nav md:hidden sticky top-0 z-40 w-full px-4 pb-2" aria-label={t('nav.label')} {...en(undefined, undefined, ui.en['nav.label'])}>
+            <div class="mobile-nav-bar site-nav flex items-center p-1 rounded-full border border-border font-medium">
+                <a href={`${homeLink}#experience`} {...en(ui.en['nav.experience'], '/en#experience')} {...spy('experience')} class="mobile-nav-link">{t('nav.experience')}</a>
+                <a href={certificationsLink} {...en(ui.en['nav.certifications'], '/en/certifications')} {...spy('certifications')} class="mobile-nav-link" aria-current={section('/certifications') ? 'page' : undefined}>{t('nav.certifications')}</a>
+                <a href={`${homeLink}#projects`} {...en(ui.en['nav.projects'], '/en#projects')} {...spy('projects')} class="mobile-nav-link" aria-current={section('/projects') ? 'page' : undefined}>{t('nav.projects')}</a>
+            </div>
+        </nav>
 
 		<main id="main" class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8 relative flex flex-col">
 			<slot />
@@ -194,10 +230,10 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 
         <footer class="border-t border-border">
             <div class="max-w-5xl mx-auto px-4 md:px-8 py-10 flex flex-col sm:flex-row gap-3 justify-between text-small text-text-muted">
-                <span>&copy; {new Date().getFullYear()} Victor Ruiz. {t('footer.rights')}</span>
-                <span class="font-mono text-meta text-text-subtle flex flex-wrap gap-x-3 gap-y-1">
-                    <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="text-text-muted hover:text-primary">{displayUrl(site.linkedin)}</a>
-                    <a href={site.github} target="_blank" rel="noopener noreferrer" class="text-text-muted hover:text-primary">{displayUrl(site.github)}</a>
+                <span>&copy; {new Date().getFullYear()} Victor Ruiz. <span {...en(ui.en['footer.rights'])}>{t('footer.rights')}</span></span>
+                <span class="font-mono text-meta text-text-subtle flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="footer-link inline-flex items-center gap-1 text-text-muted hover:text-primary">{displayUrl(site.linkedin)}<NewTab lang={lang} size={10} swapEn={notFound} class="opacity-60" /></a>
+                    <a href={site.github} target="_blank" rel="noopener noreferrer" class="footer-link inline-flex items-center gap-1 text-text-muted hover:text-primary">{displayUrl(site.github)}<NewTab lang={lang} size={10} swapEn={notFound} class="opacity-60" /></a>
                 </span>
             </div>
         </footer>
@@ -222,7 +258,8 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
                 color: var(--text);
                 background: var(--surface-2);
             }
-            .nav-link[aria-current="page"] {
+            .nav-link[aria-current="page"],
+            .nav-link[aria-current="location"] {
                 color: var(--text);
                 background: var(--surface-2);
             }
@@ -254,9 +291,59 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
             .icon-sun { display: none; }
             :global([data-theme="dark"]) .icon-moon { display: none; }
             :global([data-theme="dark"]) .icon-sun { display: block; }
-            @media (max-width: 480px) {
-                .nav-link { padding: 0.35rem 0.45rem; }
-                .lang-link { padding: 0.3rem 0.35rem; }
+            /* Mobile section bar: three links share the width; type steps down
+               from 14px only as far as a 320px screen needs. */
+            .mobile-nav-link {
+                flex: 1 1 auto;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 2.25rem;
+                padding: 0 0.5rem;
+                border-radius: 9999px;
+                font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+                color: var(--text-muted);
+                text-decoration: none;
+                white-space: nowrap;
+                transition: color 0.15s ease, background-color 0.15s ease;
+            }
+            .mobile-nav-link:active,
+            .mobile-nav-link[aria-current="page"],
+            .mobile-nav-link[aria-current="location"] {
+                color: var(--text);
+                background: var(--surface-2);
+            }
+            .brand-link {
+                display: inline-flex;
+                align-items: center;
+            }
+
+            /* Touch: every header control is at least 44px on both axes. */
+            @media (pointer: coarse) {
+                .nav-link,
+                .lang-link,
+                .mobile-nav-link,
+                .brand-link {
+                    min-height: 2.75rem;
+                }
+                .lang-link,
+                .theme-toggle {
+                    justify-content: center;
+                    min-width: 2.75rem;
+                }
+                .theme-toggle {
+                    width: 2.75rem;
+                    height: 2.75rem;
+                    margin-left: 0;
+                }
+                .nav-link { padding-inline: 0.85rem; }
+                .footer-link,
+                .brand-link {
+                    display: inline-flex;
+                    align-items: center;
+                    min-width: 2.75rem;
+                    min-height: 2.75rem;
+                }
             }
         </style>
 
@@ -264,13 +351,68 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
             function initThemeToggle() {
                 const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
                 if (!btn) return;
+                const setTheme = (window as unknown as { __setTheme: (t: string) => void }).__setTheme;
+                // The button is parsed after the head script ran: sync its state now.
+                setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
                 btn.addEventListener('click', () => {
                     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-                    document.documentElement.dataset.theme = next;
+                    setTheme(next);
                     try { localStorage.setItem('theme', next); } catch {}
                 });
             }
             document.addEventListener('astro:page-load', initThemeToggle);
+
+            /* ES/EN keeps the section you are on. Both languages share section
+               ids, so the current #hash is carried over whenever the target is a
+               true translation (data-keep-hash). Hrefs are rewritten, not just
+               the click, so hover, copy-link and middle-click agree. */
+            function syncLangHash() {
+                document.querySelectorAll<HTMLAnchorElement>('a[data-keep-hash]').forEach((a) => {
+                    const url = new URL(a.href, location.href);
+                    url.hash = location.hash;
+                    a.href = url.pathname + url.search + url.hash;
+                });
+            }
+            document.addEventListener('astro:page-load', syncLangHash);
+
+            /* ─── Home scroll-spy: the section under the reading line marks its
+               nav link (both bars) with aria-current="location". The line sits
+               just below the sticky bars; hero, education and contact have no
+               link, so nothing is marked there. ─── */
+            let spyObserver: IntersectionObserver | null = null;
+            function initScrollSpy() {
+                spyObserver?.disconnect();
+                spyObserver = null;
+                const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-spy]')];
+                const sections = [...new Set(links.map((a) => a.dataset.spy!))]
+                    .map((id) => document.getElementById(id))
+                    .filter((el): el is HTMLElement => !!el);
+                if (!sections.length) return;
+                const visible = new Set<string>();
+                const mark = () => {
+                    // Topmost section crossing the line wins (sections never overlap,
+                    // but a fast scroll can report two in one batch).
+                    const active = sections.find((s) => visible.has(s.id))?.id;
+                    links.forEach((a) => {
+                        if (a.dataset.spy === active) a.setAttribute('aria-current', 'location');
+                        else if (a.getAttribute('aria-current') === 'location') a.removeAttribute('aria-current');
+                    });
+                };
+                spyObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+                    mark();
+                }, { rootMargin: '-30% 0px -69% 0px' });
+                sections.forEach((s) => spyObserver!.observe(s));
+            }
+            document.addEventListener('astro:page-load', initScrollSpy);
+            window.addEventListener('hashchange', syncLangHash);
+            // The router moves between in-page sections with pushState, which
+            // fires no hashchange: also sync the moment a switch is reached for.
+            ['pointerdown', 'focusin', 'click'].forEach((type) =>
+                document.addEventListener(type, (e) => {
+                    if ((e.target as Element | null)?.closest?.('a[data-keep-hash]')) syncLangHash();
+                }, true)
+            );
 
             /* ─── Entrances: each [data-reveal] group plays once per session ───
                A group starts when it first enters the viewport; once played (or
@@ -324,9 +466,21 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
                         markSeen(groupKey(el));
                         io.unobserve(el);
                     }
-                }, { rootMargin: '0px 0px -10% 0px' });
+                // No negative margin: a group sitting at the very end of a short
+                // page must still trip the observer, or it would stay blank.
+                }, { rootMargin: '0px' });
                 pending.forEach((el) => revealObserver!.observe(el));
             }
+
+            // Printing (and "save as PDF") must never catch a group mid-entrance or
+            // still waiting off-screen: settle everything to its final state.
+            function settleAll() {
+                revealObserver?.disconnect();
+                document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-revealed])').forEach((el) => {
+                    el.dataset.revealed = 'still';
+                });
+            }
+            window.addEventListener('beforeprint', settleAll);
             document.addEventListener('astro:after-swap', markStill);
             document.addEventListener('astro:page-load', startReveal);
 

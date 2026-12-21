@@ -15,8 +15,9 @@
   --surface: #FFFFFF;
   --surface-2: #E9EEF2;
   --text: #111827;
+  --headline: #0B4F63;
   --text-muted: #4B5563;
-  --text-subtle: #6B7280;
+  --text-subtle: #5F6672;
   --primary: #0E7490;
   --primary-hover: #0B5F76;
   --on-primary: #ECFEFF;
@@ -42,6 +43,7 @@
   --surface: #172033;
   --surface-2: #1D283C;
   --text: #F3F4F6;
+  --headline: #C5F1F7;
   --text-muted: #AEB7C4;
   --text-subtle: #8A94A3;
   --primary: #ECFEFF;
@@ -68,6 +70,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-text: var(--text);
+  --color-headline: var(--headline);
   --color-text-muted: var(--text-muted);
   --color-text-subtle: var(--text-subtle);
   --color-primary: var(--primary);
@@ -88,6 +91,9 @@
 }
 
 @theme {
+  /* Three faces, three jobs: Schibsted Grotesk speaks (display, heading,
+     title), Inter reads (body and UI), JetBrains Mono measures (dates, IDs). */
+  --font-display: "Schibsted Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -109,10 +115,10 @@
   --text-title--line-height: 1.35;
   --text-heading: 2rem;
   --text-heading--line-height: 1.15;
-  --text-heading--letter-spacing: -0.02em;
+  --text-heading--letter-spacing: -0.015em;
   --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
   --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.035em;
+  --text-display--letter-spacing: -0.025em;
 }
 
 /* ─── Base ─── */
@@ -131,7 +137,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold text-text tracking-tight;
+    @apply font-display font-bold text-text tracking-[-0.01em];
     text-wrap: balance;
   }
 
@@ -155,7 +161,7 @@
   }
 }
 
-/* ─── Prose (blog / project content) ───
+/* ─── Prose (project content) ───
    Unlayered on purpose: the typography plugin lives in the utilities layer. */
 .prose {
   --tw-prose-body: var(--text);
@@ -182,7 +188,7 @@
 }
 
 .prose h1, .prose h2, .prose h3 {
-  @apply text-text font-bold tracking-tight mt-12 mb-4;
+  @apply font-display text-text font-bold tracking-tight mt-12 mb-4;
 }
 
 .prose h1 {
@@ -272,7 +278,7 @@
   }
 
   .section-title {
-    @apply text-heading font-bold text-text;
+    @apply text-heading font-bold text-headline;
   }
 
   .section-lede {
@@ -280,7 +286,7 @@
   }
 
   .page-title {
-    @apply text-display font-bold text-text;
+    @apply text-display font-bold text-headline;
   }
 
   .page-lede {
@@ -358,6 +364,16 @@
 
   .btn-pill-primary {
     @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-medium transition-colors bg-primary text-on-primary hover:bg-primary-hover text-small whitespace-nowrap no-underline;
+  }
+
+  /* Touch: pills and quiet text links reach 44px tall without changing the
+     fine-pointer layout. `.tap-link` is for inline-flex text links in cards. */
+  @media (pointer: coarse) {
+    .btn-pill,
+    .btn-pill-primary,
+    .tap-link {
+      min-height: 2.75rem;
+    }
   }
 
   .tag-pill {
@@ -468,5 +484,49 @@ html[data-motion] [data-revealed="run"] [data-reveal-item] {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* ─── Print ───
+   Paper gets the finished page: every entrance shown, light ink on white
+   whatever theme is on screen, and no chrome that only works on a screen.
+   (Layout also marks pending groups as played on `beforeprint`.) */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-2: #F3F4F6;
+    --text: #111827;
+    --text-muted: #374151;
+    --text-subtle: #4B5563;
+    --primary: #0E7490;
+    --on-primary: #FFFFFF;
+    --accent-ink: #BE123C;
+    --tint: #FFFFFF;
+    --tint-ink: #0E7490;
+    --border: #D1D5DB;
+    --border-strong: #9CA3AF;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+  [data-reveal-item],
+  [data-reveal-item] * {
+    opacity: 1 !important;
+    animation: none !important;
+    mask-image: none !important;
+    transform: none !important;
+  }
+  [data-print-hide],
+  .hero-bleed,
+  .theme-toggle {
+    display: none !important;
+  }
+  li {
+    break-inside: avoid-page;
   }
 }

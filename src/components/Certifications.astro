@@ -21,10 +21,7 @@ const plural = (n: number) => `${n} ${n === 1 ? t('certifications.credential') :
 {shown.length > 0 && (
     <section id="certifications" class="section">
         <div class="section-head">
-            <div>
-                <h2 class="section-title">{t('section.certifications')}</h2>
-                <p class="section-lede">{t('certifications.description')}</p>
-            </div>
+            <h2 class="section-title">{t('section.certifications')}</h2>
             <a href={pagePath} class="btn-pill">
                 {t('certifications.viewAll')} <span class="font-mono text-meta text-text-subtle tabular-nums">({currentCount})</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -85,8 +82,8 @@ const plural = (n: number) => `${n} ${n === 1 ? t('certifications.credential') :
                                 href={top.data.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex items-center gap-1 py-1 text-text-muted hover:text-primary no-underline"
-                                aria-label={`${t('certifications.view')}: ${top.data.name}`}
+                                class="tap-link inline-flex items-center gap-1 py-1 text-text-muted hover:text-primary no-underline"
+                                aria-label={`${t('certifications.view')}: ${top.data.name} ${t('a11y.newTab')}`}
                             >
                                 {t('certifications.view')}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
@@ -94,7 +91,7 @@ const plural = (n: number) => `${n} ${n === 1 ? t('certifications.credential') :
                             {more > 0 && (
                                 <a
                                     href={`${pagePath}#${group.slug}`}
-                                    class="inline-flex items-center gap-1 py-1 text-text-muted hover:text-primary no-underline tabular-nums"
+                                    class="tap-link inline-flex items-center gap-1 py-1 text-text-muted hover:text-primary no-underline tabular-nums"
                                     aria-label={`+${more} ${t('certifications.moreFrom')} ${group.name}`}
                                 >
                                     {`+${more} ${t('certifications.more')}`}

@@ -24,21 +24,20 @@ const education = [
 ];
 ---
 
-<!-- Supporting record: a compact list, lighter than Experience above it. -->
-<section id="education" class="section">
-    <div class="section-head">
-        <h2 class="section-title">{t('section.education')}</h2>
-    </div>
+<!-- Supporting record: a lighter head and tight rows, so it reads as a footnote
+     to Experience and Certifications rather than a peer section. -->
+<section id="education" class="py-8 md:py-10 scroll-mt-20">
+    <h2 class="text-title font-bold text-text mb-4">{t('section.education')}</h2>
 
-    <ul class="border-t border-border">
+    <ul class="divide-y divide-border border-y border-border">
         {education.map((edu) => (
-            <li class="py-5 border-b border-border grid gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
-                <h3 class="text-body font-semibold text-text tracking-normal">{edu.school}</h3>
+            <li class="py-3.5 grid gap-x-6 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
+                <h3 class="text-small font-semibold text-text tracking-normal">{edu.degree[lang]}</h3>
                 <span class="font-mono text-meta text-text-subtle whitespace-nowrap tabular-nums order-last sm:order-none sm:row-span-2 sm:text-right">
                     {typeof edu.date === 'string' ? edu.date : edu.date[lang]}
                 </span>
                 <p class="text-small text-text-muted">
-                    {edu.degree[lang]}<span class="text-text-subtle"><span aria-hidden="true"> · </span>{edu.location[lang]}</span>
+                    {edu.school}<span class="text-text-subtle"><span aria-hidden="true"> · </span>{edu.location[lang]}</span>
                 </p>
             </li>
         ))}

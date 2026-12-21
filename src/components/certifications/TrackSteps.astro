@@ -24,7 +24,7 @@ const last = steps.length - 1;
                     target="_blank"
                     rel="noopener noreferrer"
                     class:list={['step-dot', i === last && 'is-top']}
-                    aria-label={`${t('certifications.verify')} ${name} ${cert.data.track!.step}`}
+                    aria-label={`${t('certifications.verify')} ${name} ${cert.data.track!.step} ${t('a11y.newTab')}`}
                     title={cert.data.name}
                 >
                     {cert.data.track!.step}
@@ -49,6 +49,16 @@ const last = steps.length - 1;
         font-weight: 500;
         text-decoration: none;
         transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    /* Touch: grow the hit area to 44px; the 16px rails keep neighbours apart. */
+    @media (pointer: coarse) {
+        .step-dot { position: relative; }
+        .step-dot::before {
+            content: "";
+            position: absolute;
+            inset: -0.375rem;
+            border-radius: 9999px;
+        }
     }
     .step-dot:hover {
         border-color: var(--primary);

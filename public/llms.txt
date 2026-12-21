@@ -1,4 +1,4 @@
-# fedhinen.me
+# me.itzli.dev
 
 > Portfolio personal de Victor Ruiz — Ingeniero Cloud & Fullstack.
 
@@ -41,12 +41,11 @@ AWS (SSM, IAM Identity Center, Organizations, RDS, ECS), Terraform, Terragrunt, 
 
 - Email: victor.adrian.ruiz.espindola@gmail.com
 - GitHub: https://github.com/fedhinen
-- Web: https://fedhinen.me
+- Web: https://me.itzli.dev
 
 ## Secciones del sitio
 
-- [Inicio](https://fedhinen.me/)
-- [Certificaciones](https://fedhinen.me/#certifications)
-- [Proyectos](https://fedhinen.me/projects)
-- [Blog](https://fedhinen.me/blog)
-- [English version](https://fedhinen.me/en)
+- [Inicio](https://me.itzli.dev/)
+- [Certificaciones](https://me.itzli.dev/#certifications)
+- [Proyectos](https://me.itzli.dev/projects)
+- [English version](https://me.itzli.dev/en)

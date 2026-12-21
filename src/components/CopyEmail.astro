@@ -1,0 +1,186 @@
+---
+/**
+ * Copy-the-address button that sits beside a mailto link. A recruiter on a
+ * machine with no mail client (webmail, a locked-down laptop) still needs the
+ * address: mailto alone opens nothing for them.
+ *
+ * Ships `hidden`: without JS it never appears and the mailto link stands alone.
+ * If the clipboard is refused, the address is shown and pre-selected so it can
+ * be copied by hand.
+ */
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+    value: string;
+    lang: 'es' | 'en';
+    /** `pill` joins a .btn-pill on its left; `icon` is a standalone square. */
+    variant?: 'pill' | 'icon';
+    class?: string;
+}
+
+const { value, lang, variant = 'icon', class: className = '' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<span class="copy-email" data-variant={variant}>
+    <button
+        type="button"
+        class:list={['copy-btn', variant === 'pill' ? 'btn-pill' : 'copy-btn-icon', className]}
+        data-copy={value}
+        data-label-copied={t('contact.copied')}
+        data-label-failed={t('contact.copyFailed')}
+        aria-label={t('contact.copy')}
+        title={t('contact.copy')}
+        hidden
+    >
+        <svg class="copy-icon-idle" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <svg class="copy-icon-done" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+    </button>
+    <span class="copy-status" role="status" aria-live="polite"></span>
+</span>
+
+<style>
+    .copy-email {
+        position: relative;
+        display: inline-flex;
+    }
+    .copy-btn {
+        cursor: pointer;
+    }
+    .copy-btn[hidden] {
+        display: none;
+    }
+    .copy-btn-icon {
+        display: inline-grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .copy-btn-icon:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+    @media (pointer: coarse) {
+        .copy-btn-icon {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+    }
+    /* Joined to the pill on its left: one control with two ends. */
+    .copy-btn.btn-pill {
+        padding-inline: 0.7rem;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+        margin-inline-start: -1px;
+    }
+    .copy-icon-done { display: none; }
+    .copy-btn[data-state="done"] { color: var(--primary); }
+    .copy-btn[data-state="done"] .copy-icon-idle { display: none; }
+    .copy-btn[data-state="done"] .copy-icon-done { display: block; }
+
+    .copy-status {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        inset-inline-end: 0;
+        z-index: 20;
+        width: max-content;
+        max-width: min(22rem, calc(100vw - 2rem));
+        padding: 0.4rem 0.65rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: var(--text-small);
+        line-height: 1.4;
+        box-shadow: 0 6px 18px -8px rgb(17 24 39 / 0.25);
+        overflow-wrap: anywhere;
+    }
+    .copy-status:empty {
+        display: none;
+    }
+    .copy-status :global(.copy-value) {
+        display: block;
+        margin-top: 0.2rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-meta);
+        user-select: all;
+    }
+</style>
+
+<script>
+    const timers = new WeakMap<HTMLButtonElement, number>();
+
+    async function writeClipboard(text: string): Promise<boolean> {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return true;
+            }
+        } catch {}
+        // Older browsers and non-secure origins.
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+        document.body.append(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch {}
+        ta.remove();
+        return ok;
+    }
+
+    function reset(btn: HTMLButtonElement, status: HTMLElement) {
+        delete btn.dataset.state;
+        status.textContent = '';
+    }
+
+    async function onCopy(btn: HTMLButtonElement) {
+        const status = btn.parentElement?.querySelector<HTMLElement>('.copy-status');
+        const value = btn.dataset.copy;
+        if (!status || !value) return;
+        clearTimeout(timers.get(btn));
+
+        const ok = await writeClipboard(value);
+        btn.focus({ preventScroll: true });
+        status.textContent = '';
+        if (ok) {
+            btn.dataset.state = 'done';
+            status.textContent = btn.dataset.labelCopied ?? '';
+            timers.set(btn, window.setTimeout(() => reset(btn, status), 2200));
+        } else {
+            btn.dataset.state = 'failed';
+            const label = document.createElement('span');
+            label.textContent = btn.dataset.labelFailed ?? '';
+            const addr = document.createElement('span');
+            addr.className = 'copy-value';
+            addr.textContent = value;
+            status.append(label, addr);
+            window.getSelection()?.selectAllChildren(addr);
+            timers.set(btn, window.setTimeout(() => reset(btn, status), 12000));
+        }
+    }
+
+    // Delegated once; survives client-side navigation.
+    document.addEventListener('click', (e) => {
+        const btn = (e.target as Element | null)?.closest<HTMLButtonElement>('button[data-copy]');
+        if (btn) onCopy(btn);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll<HTMLButtonElement>('button[data-copy][data-state]').forEach((btn) => {
+            const status = btn.parentElement?.querySelector<HTMLElement>('.copy-status');
+            if (status) reset(btn, status);
+        });
+    });
+    document.addEventListener('astro:page-load', () => {
+        document.querySelectorAll<HTMLButtonElement>('button[data-copy][hidden]').forEach((btn) => {
+            btn.hidden = false;
+        });
+    });
+</script>

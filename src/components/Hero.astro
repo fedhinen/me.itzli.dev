@@ -1,7 +1,9 @@
 ---
+import NewTab from './NewTab.astro';
 import { useTranslations } from "../i18n/utils";
 import { loadCertifications, certificationsPath } from "../lib/certifications";
 import DotField from "./DotField.astro";
+import CopyEmail from "./CopyEmail.astro";
 import { site } from "../lib/site";
 
 interface Props {
@@ -19,13 +21,15 @@ const overflow = currentCount - badges.length;
 // Visible text summary, so the badge strip reads without hovering or knowing the logos.
 const issuerNames = groups.slice(0, HERO_MAX_BADGES).map((g) => g.name);
 const moreIssuers = groups.length - issuerNames.length;
+// Spelled out, never a second "+N": the chip's +N already counts credentials.
 const issuerSummary = moreIssuers > 0
-    ? `${issuerNames.join(", ")} +${moreIssuers}`
+    ? `${issuerNames.join(", ")} ${t("certifications.andMoreIssuers").replace("{n}", String(moreIssuers))}`
     : issuerNames.join(", ");
+const overflowLabel = t("certifications.moreCredentials").replace("{n}", String(overflow));
 const credentialLabel = currentCount === 1 ? t("certifications.credential") : t("certifications.credentials");
 ---
 
-<section class="hero-section relative flex items-center min-h-[min(78svh,720px)] md:min-h-[min(72vh,760px)] py-16 md:py-24">
+<section class="hero-section relative flex items-center min-h-[min(64svh,600px)] md:min-h-[min(60vh,640px)] pt-14 pb-10 md:pt-20 md:pb-12">
     <!-- Full-bleed particle field behind the hero only -->
     <div class="hero-bleed" aria-hidden="true">
         <DotField />
@@ -35,7 +39,7 @@ const credentialLabel = currentCount === 1 ? t("certifications.credential") : t(
     <!-- Entrance runs once per session; the role line never animates so the
          title is readable from the first frame. -->
     <div class="relative z-10 w-full max-w-2xl" data-reveal="hero">
-        <h1 class="hero-name reveal-wipe text-display font-bold text-text" data-reveal-item>
+        <h1 class="hero-name reveal-wipe text-display font-bold text-headline" data-reveal-item>
             Victor Ruiz
         </h1>
         <p class="hero-role mt-4 text-title font-semibold text-primary">
@@ -50,28 +54,34 @@ const credentialLabel = currentCount === 1 ? t("certifications.credential") : t(
         </p>
 
         <div class="flex flex-wrap gap-2.5 mt-8" data-reveal-item style="--i:3">
-            <a href={`mailto:${site.email}`} class="btn-pill-primary">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                {t("hero.cta.email")}
+            <a href={site.cv} target="_blank" rel="noopener noreferrer" class="btn-pill-primary">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                {t("hero.cta.cv")}
+                <NewTab lang={lang} size={11} class="-ml-0.5 opacity-70" />
             </a>
+            <span class="mail-join inline-flex">
+                <a href={`mailto:${site.email}`} class="btn-pill">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    {t("hero.cta.email")}
+                </a>
+                <CopyEmail value={site.email} lang={lang} variant="pill" />
+            </span>
             <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="btn-pill">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
                 LinkedIn
+                <NewTab lang={lang} size={11} class="-ml-0.5 opacity-60" />
             </a>
             <a href={site.github} target="_blank" rel="noopener noreferrer" class="btn-pill">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
                 GitHub
-            </a>
-            <a href={site.cv} target="_blank" rel="noopener noreferrer" class="btn-pill">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                {t("hero.cta.cv")}
+                <NewTab lang={lang} size={11} class="-ml-0.5 opacity-60" />
             </a>
         </div>
 
         {badges.length > 0 && (
             <a
                 href={certificationsPath(lang)}
-                class="hero-badges group mt-10 inline-flex items-center gap-3 no-underline"
+                class="hero-badges tap-link group mt-10 inline-flex items-center gap-3 no-underline"
                 data-reveal-item
                 style="--i:4"
             >
@@ -89,7 +99,7 @@ const credentialLabel = currentCount === 1 ? t("certifications.credential") : t(
                         />
                     ))}
                     {overflow > 0 && (
-                        <span class="w-9 h-9 md:w-10 md:h-10 grid place-items-center rounded-lg bg-surface-2 ring-2 ring-bg font-mono text-meta font-medium text-text-muted tabular-nums transition-transform duration-200 group-hover:-translate-y-0.5">
+                        <span title={overflowLabel} class="w-9 h-9 md:w-10 md:h-10 grid place-items-center rounded-lg bg-surface-2 ring-2 ring-bg font-mono text-meta font-medium text-text-muted tabular-nums transition-transform duration-200 group-hover:-translate-y-0.5">
                             +{overflow}
                         </span>
                     )}
@@ -99,7 +109,7 @@ const credentialLabel = currentCount === 1 ? t("certifications.credential") : t(
                         {currentCount} {credentialLabel}
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </span>
-                    <span class="text-meta text-text-subtle">{issuerSummary}</span>
+                    <span class="text-meta text-text-subtle">{t("certifications.topPerIssuer")} {issuerSummary}</span>
                 </span>
             </a>
         )}
@@ -107,6 +117,16 @@ const credentialLabel = currentCount === 1 ? t("certifications.credential") : t(
 </section>
 
 <style>
+    /* Mail pill and its copy button read as one control once JS shows the button. */
+    .mail-join:has(.copy-btn:not([hidden])) > a {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+    .mail-join > a:hover,
+    .mail-join > a:focus-visible {
+        position: relative;
+        z-index: 1;
+    }
     .hero-bleed {
         position: absolute;
         top: 0;

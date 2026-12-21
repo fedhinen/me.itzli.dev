@@ -25,6 +25,8 @@ const projects = defineCollection({
         logo: z.string().optional(),
         logoDark: z.string().optional(),
         order: z.number().optional(),
+        /** Shown on the home page; everything else lives on /projects. */
+        featured: z.boolean().default(false),
         date: z.coerce.date(),
         lang: z.enum(['es', 'en']).default('es'),
     })

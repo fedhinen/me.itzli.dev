@@ -4,6 +4,7 @@ description: "Brings existing AWS infrastructure into Terraform: generates the H
 tags: ["Python", "Terraform", "AWS", "Terragrunt", "IaC"]
 date: 2026-12-18
 order: 2
+featured: true
 lang: "en"
 repo: "https://github.com/fedhinen/terra"
 logo: "/assets/projects/terra-symbol.svg"

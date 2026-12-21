@@ -17,7 +17,7 @@ const status = statusOf(cert);
 const expires = cert.data.expires ? fmt.format(cert.data.expires) : '';
 ---
 
-<p class:list={['validity font-mono text-[11px] leading-relaxed text-text-muted tabular-nums', className]}>
+<p class:list={['validity font-mono text-meta leading-relaxed text-text-muted tabular-nums', className]}>
     {earned && (
         <>
             <span class="whitespace-nowrap">{`${t('certifications.earned')} ${fmt.format(cert.data.date)}`}</span>

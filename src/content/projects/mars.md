@@ -4,6 +4,7 @@ description: "TUI en Go para abrir sesiones de AWS Systems Manager sin recordar 
 tags: ["Go", "AWS SSM", "TUI", "CLI"]
 date: 2026-12-20
 order: 1
+featured: true
 lang: "es"
 repo: "https://github.com/fedhinen/mars"
 logo: "/assets/projects/mars-symbol.svg"

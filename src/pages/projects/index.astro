@@ -8,10 +8,9 @@ const t = useTranslations('es');
 
 <Layout title={`Victor Ruiz - ${t('nav.projects')}`}>
     <div class="w-full mt-10 md:mt-16 mb-12">
-        <header class="mb-4">
-             <span class="badge-object mb-4 inline-block">{t('project.object')}</span>
-             <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-text mb-4">{t('nav.projects')}</h1>
-             <p class="text-text-muted text-lg max-w-2xl">{t('projects.gallery.description')}</p>
+        <header class="mb-10 md:mb-12">
+             <h1 class="page-title">{t('nav.projects')}</h1>
+             <p class="page-lede">{t('projects.gallery.description')}</p>
         </header>
         
         <Projects lang="es" heading={false} />

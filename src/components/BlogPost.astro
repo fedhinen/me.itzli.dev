@@ -30,8 +30,7 @@ const homeLink = lang === 'es' ? '/' : '/en';
     <div class="content-panel max-w-3xl mx-auto py-8 md:py-12 overflow-x-auto">
         <!-- Meta Area -->
         <header class="mb-8 md:mb-16">
-            <span class="badge-object">{t('blog.object')}</span>
-            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-text mb-6 leading-tight">
+            <h1 class="text-heading md:text-display font-bold text-text mb-6">
                 {post.data.title}
             </h1>
             
@@ -70,33 +69,35 @@ const homeLink = lang === 'es' ? '/' : '/en';
                 </div>
             </div>
             
-            <p class="text-base md:text-xl text-text-muted leading-relaxed max-w-2xl text-pretty border-l-4 border-border pl-4 italic">
+            <p class="text-body md:text-title text-text-muted max-w-2xl">
                 {post.data.description}
             </p>
         </header>
 
         <!-- Article Content -->
-        <article class="prose md:prose-lg w-full min-w-0">
+        <article class="prose w-full min-w-0">
             <Content />
         </article>
 
         <!-- Footer Navigation -->
         <footer class="mt-12 md:mt-24 pt-8 md:pt-12 border-t border-border">
-            <h3 class="text-xs font-bold text-text-subtle uppercase tracking-widest mb-6">{t('object.related')}</h3>
+            <h2 class="eyebrow mb-6">{t('object.related')}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <a href={blogBase} class="backlink-card group">
-                    <div class="backlink-icon text-lg">📝</div>
-                    <div>
-                        <div class="font-bold text-sm text-primary">{t('blog.all')}</div>
-                        <div class="text-xs text-text-muted">{t('blog.return')}</div>
-                    </div>
+                <a href={blogBase} class="card-link flex-row items-center gap-4 p-4">
+                    <span class="w-10 h-10 rounded-xl bg-tint text-tint-ink grid place-items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+                    <span>
+                        <span class="block font-semibold text-small text-text">{t('blog.all')}</span>
+                        <span class="block text-meta text-text-muted">{t('blog.return')}</span>
+                    </span>
+                    <svg class="card-link-arrow ml-auto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
-                <a href={homeLink} class="backlink-card group">
-                    <div class="backlink-icon text-lg">👤</div>
-                    <div>
-                        <div class="font-bold text-sm text-primary">Victor Ruiz</div>
-                        <div class="text-xs text-text-muted">{t('object.identity')}</div>
-                    </div>
+                <a href={homeLink} class="card-link flex-row items-center gap-4 p-4">
+                    <span class="w-10 h-10 rounded-xl bg-tint text-tint-ink grid place-items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                    <span>
+                        <span class="block font-semibold text-small text-text">Victor Ruiz</span>
+                        <span class="block text-meta text-text-muted">{t('object.identity')}</span>
+                    </span>
+                    <svg class="card-link-arrow ml-auto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
             </div>
         </footer>

@@ -74,11 +74,12 @@ const experience = [
 ];
 ---
 
-<section id="experience" class="py-14 md:py-20 scroll-mt-20">
-    <div class="mb-10 md:mb-12">
-        <p class="eyebrow mb-3">01</p>
-        <h2 class="section-title">{t('nav.experience')}</h2>
-        <p class="text-text-muted mt-2">{t('experience.description')}</p>
+<section id="experience" class="section">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title">{t('nav.experience')}</h2>
+            <p class="section-lede">{t('experience.description')}</p>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-[1fr_13rem] md:gap-14" data-exp-root>
@@ -87,26 +88,26 @@ const experience = [
                 <article
                     id={`exp-${job.id}`}
                     data-exp-panel={job.id}
-                    class="py-10 md:py-14 border-t border-border first:border-t-0 first:pt-0 scroll-mt-24"
+                    class="py-8 md:py-10 border-t border-border first:border-t-0 first:pt-0 last:pb-0 scroll-mt-24"
                 >
                     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-1">
-                        <h3 class="text-2xl font-bold text-text tracking-tight flex items-center gap-3">
+                        <h3 class="text-title font-bold text-text tracking-tight flex items-center gap-3">
                             {job.company}
                             {job.current && (
-                                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-tint-ink bg-tint px-2 py-0.5 rounded-md">
+                                <span class="inline-flex items-center gap-1.5 font-mono text-meta font-medium uppercase tracking-wider text-tint-ink bg-tint px-2 py-0.5 rounded-md">
                                     <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
                                     {t('experience.current')}
                                 </span>
                             )}
                         </h3>
-                        <span class="font-mono text-xs text-text-subtle whitespace-nowrap">{job.date[lang]}</span>
+                        <span class="font-mono text-meta text-text-subtle whitespace-nowrap tabular-nums">{job.date[lang]}</span>
                     </div>
-                    <p class="text-base font-medium text-primary mb-5">{job.role[lang]}</p>
+                    <p class="text-body font-medium text-primary mb-4">{job.role[lang]}</p>
 
-                    <ul class="space-y-2.5 max-w-2xl">
+                    <ul class="space-y-2.5 max-w-[65ch]">
                         {job.description[lang].map((item) => (
-                            <li class="flex items-start gap-3 text-[15px] text-text-muted leading-relaxed">
-                                <span class="mt-[0.6rem] w-1.5 h-px bg-accent shrink-0"></span>
+                            <li class="flex items-start gap-3 text-body text-text-muted">
+                                <span class="mt-[0.8rem] w-1.5 h-px bg-accent shrink-0"></span>
                                 <span>{item}</span>
                             </li>
                         ))}
@@ -127,10 +128,10 @@ const experience = [
                         <a
                             href={`#exp-${job.id}`}
                             data-exp-link={job.id}
-                            class="spy-link md:-ml-px flex flex-col px-3 md:px-4 py-1.5 md:py-2 text-sm font-medium text-text-subtle hover:text-text transition-colors whitespace-nowrap md:border-l-2 md:border-transparent no-underline"
+                            class="spy-link md:-ml-px flex flex-col px-3 md:px-4 py-1.5 md:py-2 text-small font-medium text-text-subtle hover:text-text transition-colors whitespace-nowrap md:border-l-2 md:border-transparent no-underline"
                         >
                             <span>{job.company}</span>
-                            <span class="font-mono text-[10px] font-normal text-text-subtle hidden md:block">{job.date[lang]}</span>
+                            <span class="font-mono text-meta font-normal text-text-subtle hidden md:block tabular-nums">{job.date[lang]}</span>
                         </a>
                     ))}
                 </nav>

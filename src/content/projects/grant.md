@@ -4,6 +4,7 @@ description: "App nativa de macOS en Rust para organizar accesos AWS por cliente
 tags: ["Rust", "GPUI", "macOS", "AWS IAM Identity Center"]
 date: 2026-12-18
 order: 3
+featured: true
 lang: "es"
 repo: "https://github.com/fedhinen/grant"
 logo: "/assets/projects/grant-symbol.svg"

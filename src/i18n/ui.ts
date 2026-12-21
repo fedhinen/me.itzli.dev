@@ -76,6 +76,10 @@ export const ui = {
     'projects.menu.title': 'Índice',
     'projects.viewAll': 'Ver todos',
     'projects.viewProject': 'Ver proyecto',
+    'contact.title': 'Hablemos',
+    'contact.lede': 'Si buscas a alguien para operar o construir sobre AWS, escríbeme o conectemos en LinkedIn.',
+    'contact.email': 'Correo',
+    'contact.cv': 'CV / Currículum',
   },
   en: {
     'nav.home': 'Home',
@@ -147,5 +151,9 @@ export const ui = {
     'projects.menu.title': 'Index',
     'projects.viewAll': 'View all',
     'projects.viewProject': 'View project',
+    'contact.title': "Let's talk",
+    'contact.lede': "If you're hiring someone to run or build on AWS, email me or connect on LinkedIn.",
+    'contact.email': 'Email',
+    'contact.cv': 'CV / Resume',
   },
 } as const;

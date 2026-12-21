@@ -90,6 +90,29 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ─── Type scale: six roles, nothing under 12px ───
+     meta     12  dates, IDs, tags, counts, labels
+     small    14  secondary UI, nav, card meta, buttons
+     body     16  running text
+     title    20  item titles (company, project, issuer), lede
+     heading  32  section and page-section titles
+     display  40→72  hero name and page H1 */
+  --text-*: initial;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.35;
+  --text-heading: 2rem;
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.02em;
+  --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
 }
 
 /* ─── Base ─── */
@@ -100,13 +123,20 @@
 
   body {
     @apply bg-bg text-text font-sans antialiased;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.65;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-bold text-text tracking-tight;
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
   }
 
   a {
@@ -146,19 +176,29 @@
   --tw-prose-td-borders: var(--border);
 }
 .prose {
-  @apply max-w-none text-text break-words overflow-x-hidden;
+  @apply max-w-[68ch] text-text break-words overflow-x-hidden;
+  font-size: var(--text-body);
+  line-height: 1.75;
 }
 
 .prose h1, .prose h2, .prose h3 {
-  @apply text-text font-bold tracking-tight mt-12 mb-6;
+  @apply text-text font-bold tracking-tight mt-12 mb-4;
+}
+
+.prose h1 {
+  @apply text-heading;
 }
 
 .prose h2 {
-  @apply text-2xl border-b border-border pb-2;
+  @apply text-title border-b border-border pb-2;
+}
+
+.prose h3 {
+  @apply text-body;
 }
 
 .prose p {
-  @apply leading-relaxed mb-6 text-lg text-text;
+  @apply mb-6 text-text;
 }
 
 .prose strong {
@@ -184,7 +224,7 @@
 }
 
 .prose pre code {
-  @apply bg-transparent p-0 text-sm;
+  @apply bg-transparent p-0 text-small;
   color: inherit;
 }
 
@@ -214,17 +254,37 @@
 
 /* ─── Utilities ─── */
 @utility eyebrow {
-  @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-text-subtle;
+  @apply font-mono text-meta font-medium uppercase tracking-[0.12em] text-text-subtle;
 }
 
 /* ─── Components ─── */
 @layer components {
-  .section-title {
-    @apply text-3xl md:text-4xl font-bold text-text tracking-tight;
+  /* ─── Section rhythm ───
+     Every home section: same vertical cadence and the same header
+     (title, one line, optional action on the right). The forms inside differ
+     by content type. */
+  .section {
+    @apply py-12 md:py-16 scroll-mt-20;
   }
 
-  .badge-object {
-    @apply font-mono uppercase tracking-[0.14em] text-[10px] font-medium px-2 py-1 rounded-md bg-tint text-tint-ink inline-block mb-4;
+  .section-head {
+    @apply mb-8 md:mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4;
+  }
+
+  .section-title {
+    @apply text-heading font-bold text-text;
+  }
+
+  .section-lede {
+    @apply mt-2 text-body text-text-muted max-w-2xl;
+  }
+
+  .page-title {
+    @apply text-display font-bold text-text;
+  }
+
+  .page-lede {
+    @apply mt-4 text-body md:text-title text-text-muted max-w-2xl;
   }
 
   .property-grid {
@@ -240,48 +300,68 @@
   }
 
   .property-value {
-    @apply text-sm font-medium text-text flex flex-wrap gap-2 items-center;
+    @apply text-small font-medium text-text flex flex-wrap gap-2 items-center;
   }
 
-  .callout {
-    @apply p-6 my-8 rounded-2xl border border-l-4 border-border border-l-primary bg-surface text-base leading-relaxed;
-  }
-
-  .callout-info {
-    @apply border-l-primary;
-  }
-
-  .callout-warning {
-    @apply border-l-accent;
-  }
-
-  .backlink-card {
-    @apply p-4 rounded-xl border border-border bg-surface hover:border-primary transition-colors cursor-pointer flex gap-4 items-center no-underline;
-  }
-
-  .backlink-icon {
-    @apply w-10 h-10 rounded-lg bg-tint text-tint-ink flex items-center justify-center shrink-0;
-  }
-
-  .card-soft {
+  /* Static surface: holds content, never reacts to the pointer. */
+  .panel {
     @apply bg-surface rounded-2xl border border-border;
-    transition: border-color 0.2s ease, transform 0.2s ease;
   }
 
-  .card-soft:hover {
-    @apply border-border-strong;
+  /* ─── The one clickable card ───
+     Either the whole element is an <a class="card-link">, or an <article
+     class="card-link"> holds exactly one <a class="card-link-target"> whose
+     hit area stretches over the card. No other links inside. */
+  .card-link {
+    @apply relative flex flex-col bg-surface rounded-2xl border border-border text-text no-underline;
+    transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card-link:hover,
+  .card-link:focus-visible,
+  .card-link:has(.card-link-target:focus-visible) {
+    border-color: var(--primary);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card-link:hover {
+      transform: translateY(-2px);
+    }
+  }
+  .card-link:has(.card-link-target:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .card-link-target {
+    @apply text-text no-underline;
+  }
+  .card-link-target:focus-visible {
+    outline: none;
+  }
+  .card-link-target::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .card-link-arrow {
+    @apply text-text-subtle shrink-0;
+    transition: color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card-link:hover .card-link-arrow,
+  .card-link:has(.card-link-target:focus-visible) .card-link-arrow {
+    @apply text-primary;
+    transform: translate(2px, -2px);
   }
 
   .btn-pill {
-    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-medium transition-colors border border-border bg-surface text-sm text-text whitespace-nowrap no-underline hover:border-primary hover:text-primary;
+    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-medium transition-colors border border-border bg-surface text-small text-text whitespace-nowrap no-underline hover:border-primary hover:text-primary;
   }
 
   .btn-pill-primary {
-    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-medium transition-colors bg-primary text-on-primary hover:bg-primary-hover text-sm whitespace-nowrap no-underline;
+    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-medium transition-colors bg-primary text-on-primary hover:bg-primary-hover text-small whitespace-nowrap no-underline;
   }
 
   .tag-pill {
-    @apply font-mono text-[11px] font-medium text-tint-ink bg-tint rounded-md px-2 py-0.5;
+    @apply font-mono text-meta font-medium text-tint-ink bg-tint rounded-md px-2 py-0.5;
   }
 
   /* Active item marker for sticky menus (Experience / Projects) */

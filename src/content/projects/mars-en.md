@@ -4,6 +4,7 @@ description: "Go TUI for opening AWS Systems Manager sessions without rememberin
 tags: ["Go", "AWS SSM", "TUI", "CLI"]
 date: 2026-12-20
 order: 1
+featured: true
 lang: "en"
 repo: "https://github.com/fedhinen/mars"
 logo: "/assets/projects/mars-symbol.svg"

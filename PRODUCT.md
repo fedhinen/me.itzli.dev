@@ -34,13 +34,13 @@ The site is expected to grow, mainly in certifications and secondarily in projec
 - **Static only:** Astro 5 SSG deployed to GitHub Pages via GitHub Actions. No backend, server forms or database.
 - **Content collections** (`src/content/config.ts`): `certifications` (JSON: name, issuer, image, url, date, expires, credentialId, earlyAdopter, featured), `projects` (Markdown with order, logo/logoDark, repo, tags), `blog`.
 - Terminology: "Certificaciones / Certifications", "Experiencia", "Proyectos", "Educación", "Blog".
-- **Open:** the LinkedIn profile URL has not been provided yet.
+- LinkedIn: https://www.linkedin.com/in/itzli (single source: `src/lib/site.ts`).
 
 ## Brand Commitments
 
 - Name: Victor Ruiz; handle and domain: fedhinen / fedhinen.me; GitHub: github.com/fedhinen.
 - Project identities mars, terra and grant have their own logo marks (`public/assets/projects/`, light and dark variants) and are written in lowercase.
-- LinkedIn must be added as a contact channel (URL pending).
+- LinkedIn is a contact channel (hero, closing "Hablemos" block, footer, JSON-LD).
 
 ## Evidence on Hand
 

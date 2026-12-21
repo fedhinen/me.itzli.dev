@@ -8,53 +8,33 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const blogBase = lang === 'es' ? '/blog' : '/en/blog';
 
-const posts = await getCollection('blog', ({ data }) => {
-    return data.lang === lang;
-});
-
+const posts = await getCollection('blog', ({ data }) => data.lang === lang);
 const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
 {sortedPosts.length === 0 ? (
-    <div class="p-6 md:p-12 border border-border rounded-2xl text-center">
-        <div class="text-4xl mb-4">📝</div>
-        <p class="text-text-subtle font-medium">{t('blog.empty')}</p>
-    </div>
+    <p class="panel p-8 md:p-12 text-center text-text-subtle font-medium">{t('blog.empty')}</p>
 ) : (
-    <div class="grid gap-8">
+    <div class="grid gap-4 md:gap-5">
         {sortedPosts.map((post) => (
-            <article class="card-soft p-6 md:p-8  transition-colors group">
-                <div class="flex flex-wrap items-center gap-2 md:gap-4 text-xs font-medium text-text-subtle mb-3 uppercase tracking-wider">
-                    <time datetime={post.data.pubDate.toISOString()} class="whitespace-nowrap">
-                        {post.data.pubDate.toLocaleDateString(lang, {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                        })}
+            <article class="card-link p-6 md:p-8">
+                <div class="flex items-start justify-between gap-4">
+                    <time datetime={post.data.pubDate.toISOString()} class="font-mono text-meta text-text-subtle tabular-nums whitespace-nowrap">
+                        {post.data.pubDate.toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric' })}
                     </time>
-                    {post.data.tags && (
-                            <>
-                            <span>•</span>
-                            <div class="flex gap-2">
-                                {post.data.tags.map((tag) => (
-                                    <a href={`/${lang === 'es' ? 'blog' : 'en/blog'}/tag/${tag}`} class="hover:text-primary transition-colors">#{tag}</a>
-                                ))}
-                            </div>
-                        </>
-                    )}
+                    <svg class="card-link-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </div>
-                <h2 class="text-2xl font-bold text-text mb-3">
-                    <a href={`/${lang === 'es' ? 'blog' : 'en/blog'}/${post.slug}`} class="text-text no-underline hover:text-primary">
-                        {post.data.title}
-                    </a>
+                <h2 class="mt-3 text-title font-bold">
+                    <a href={`${blogBase}/${post.slug}`} class="card-link-target">{post.data.title}</a>
                 </h2>
-                <p class="text-text-muted leading-relaxed mb-6">
-                    {post.data.description}
-                </p>
-                <a href={`/${lang === 'es' ? 'blog' : 'en/blog'}/${post.slug}`} class="btn-pill inline-flex items-center gap-2 group-hover:border-primary group-hover:text-primary">
-                    {t('blog.readMore')} <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
-                </a>
+                <p class="mt-2 text-body text-text-muted max-w-2xl">{post.data.description}</p>
+                {post.data.tags && post.data.tags.length > 0 && (
+                    <div class="flex flex-wrap gap-1.5 mt-5">
+                        {post.data.tags.map((tag) => <span class="tag-pill">{tag}</span>)}
+                    </div>
+                )}
             </article>
         ))}
     </div>

@@ -4,6 +4,7 @@ description: "Lleva a Terraform la infraestructura AWS que ya existe: genera el 
 tags: ["Python", "Terraform", "AWS", "Terragrunt", "IaC"]
 date: 2026-12-18
 order: 2
+featured: true
 lang: "es"
 repo: "https://github.com/fedhinen/terra"
 logo: "/assets/projects/terra-symbol.svg"

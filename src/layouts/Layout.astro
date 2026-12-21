@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import { ClientRouter } from 'astro:transitions';
+import { site, displayUrl } from '../lib/site';
 
 interface Props {
 	title: string;
@@ -110,7 +111,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 		<!-- Fonts (swap ensures text visible during load) -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
 		<!-- SEO: Structured Data (JSON-LD) -->
 		{!article && (
@@ -120,10 +121,8 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 				"name": "Victor Ruiz",
 				"jobTitle": lang === 'es' ? "Ingeniero Cloud & Fullstack" : "Cloud & Fullstack Engineer",
 				"url": siteUrl,
-				"sameAs": [
-					"https://github.com/fedhinen"
-				],
-				"email": "victor.adrian.ruiz.espindola@gmail.com"
+				"sameAs": [site.github, site.linkedin],
+				"email": site.email
 			})} />
 		)}
 		{article && (
@@ -152,10 +151,10 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 
         <header class="sticky top-0 z-40 w-full">
             <div class="max-w-5xl mx-auto px-4 md:px-8 py-3 md:py-4 flex justify-between items-center gap-3">
-                <a href={homeLink} class="font-mono text-sm font-medium text-text no-underline hover:text-primary transition-colors tracking-tight" aria-label="Victor Ruiz">
+                <a href={homeLink} class="font-mono text-small font-medium text-text no-underline hover:text-primary transition-colors tracking-tight" aria-label="Victor Ruiz">
                     <span class="text-accent">~/</span>vr
                 </a>
-                <nav class="site-nav flex gap-0.5 md:gap-1 text-xs md:text-sm font-medium items-center px-1.5 py-1.5 rounded-full border border-border" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
+                <nav class="site-nav flex gap-0.5 md:gap-1 text-meta sm:text-small font-medium items-center px-1.5 py-1.5 rounded-full border border-border" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
                     <a href={`${homeLink}#experience`} class="nav-link inline-flex">{t('nav.experience')}</a>
                     <a href={`${homeLink}#projects`} class="nav-link inline-flex">{t('nav.projects')}</a>
                     <a href={certificationsLink} class="nav-link hidden md:inline-flex">{t('nav.certifications')}</a>
@@ -175,10 +174,13 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 			<slot />
 		</main>
 
-        <footer class="mt-16 border-t border-border">
-            <div class="max-w-5xl mx-auto px-4 md:px-8 py-10 flex flex-col sm:flex-row gap-3 justify-between text-sm text-text-muted">
+        <footer class="border-t border-border">
+            <div class="max-w-5xl mx-auto px-4 md:px-8 py-10 flex flex-col sm:flex-row gap-3 justify-between text-small text-text-muted">
                 <span>&copy; {new Date().getFullYear()} Victor Ruiz. {t('footer.rights')}</span>
-                <span class="font-mono text-xs text-text-subtle">Torreón, MX · <a href="https://github.com/fedhinen" target="_blank" rel="noopener noreferrer" class="text-text-muted hover:text-primary">github.com/fedhinen</a></span>
+                <span class="font-mono text-meta text-text-subtle flex flex-wrap gap-x-3 gap-y-1">
+                    <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="text-text-muted hover:text-primary">{displayUrl(site.linkedin)}</a>
+                    <a href={site.github} target="_blank" rel="noopener noreferrer" class="text-text-muted hover:text-primary">{displayUrl(site.github)}</a>
+                </span>
             </div>
         </footer>
 
@@ -204,7 +206,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
             }
             .lang-link {
                 font-family: var(--font-mono);
-                font-size: 11px;
+                font-size: var(--text-meta);
                 padding: 0.3rem 0.45rem;
             }
             .lang-link.is-current {
@@ -247,6 +249,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
                 });
             }
             document.addEventListener('astro:page-load', initThemeToggle);
+
 
             // Follow the system while the user has not picked a theme.
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {

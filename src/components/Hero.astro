@@ -16,6 +16,13 @@ const { groups, currentCount } = await loadCertifications();
 // Highest credential of each issuer, in issuer order; the rest collapse into "+N".
 const badges = groups.slice(0, HERO_MAX_BADGES).map((g) => g.top);
 const overflow = currentCount - badges.length;
+// Visible text summary, so the badge strip reads without hovering or knowing the logos.
+const issuerNames = groups.slice(0, HERO_MAX_BADGES).map((g) => g.name);
+const moreIssuers = groups.length - issuerNames.length;
+const issuerSummary = moreIssuers > 0
+    ? `${issuerNames.join(", ")} +${moreIssuers}`
+    : issuerNames.join(", ");
+const credentialLabel = currentCount === 1 ? t("certifications.credential") : t("certifications.credentials");
 ---
 
 <section class="hero-section relative flex items-center min-h-[min(78svh,720px)] md:min-h-[min(72vh,760px)] py-16 md:py-24">
@@ -34,6 +41,9 @@ const overflow = currentCount - badges.length;
         <p class="hero-role mt-4 text-title font-semibold text-primary">
             {t("hero.role")}
             <span class="block sm:inline mt-1 sm:mt-0 text-small font-medium text-text-subtle whitespace-nowrap"><span aria-hidden="true" class="hidden sm:inline mx-1.5">·</span>{t("hero.location")}</span>
+        </p>
+        <p class="mt-3 text-small md:text-body font-medium text-text text-pretty max-w-xl" data-reveal-item style="--i:1">
+            {t("hero.proof")}
         </p>
         <p class="mt-5 text-body md:text-title md:leading-relaxed text-text-muted max-w-xl" data-reveal-item style="--i:2">
             {t("hero.description")}
@@ -64,7 +74,6 @@ const overflow = currentCount - badges.length;
                 class="hero-badges group mt-10 inline-flex items-center gap-3 no-underline"
                 data-reveal-item
                 style="--i:4"
-                aria-label={`${currentCount} ${t("section.certifications").toLowerCase()}: ${badges.map((c) => c.data.issuer).join(", ")}`}
             >
                 <span class="flex -space-x-2" aria-hidden="true">
                     {badges.map((cert) => (
@@ -85,9 +94,12 @@ const overflow = currentCount - badges.length;
                         </span>
                     )}
                 </span>
-                <span class="inline-flex items-center gap-1 text-small font-medium text-text-muted group-hover:text-primary transition-colors">
-                    {currentCount} {t("section.certifications").toLowerCase()}
-                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                <span class="flex flex-col">
+                    <span class="inline-flex items-center gap-1 text-small font-medium text-text-muted group-hover:text-primary transition-colors">
+                        {currentCount} {credentialLabel}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </span>
+                    <span class="text-meta text-text-subtle">{issuerSummary}</span>
                 </span>
             </a>
         )}

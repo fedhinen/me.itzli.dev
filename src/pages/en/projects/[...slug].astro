@@ -26,12 +26,12 @@ const homeLink = '/en';
 
             <div class="mt-6 flex items-center gap-5">
                 {project.data.logo && (
-                    <span class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-surface border border-border grid place-items-center shrink-0">
+                    <span class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-surface border border-border grid place-items-center shrink-0" transition:name={`project-logo-${project.slug}`}>
                         <img src={project.data.logo} alt="" width="48" height="48" class={`w-10 h-10 md:w-12 md:h-12 ${project.data.logoDark ? 'dark:hidden' : ''}`} />
                         {project.data.logoDark && <img src={project.data.logoDark} alt="" width="48" height="48" class="w-10 h-10 md:w-12 md:h-12 hidden dark:block" />}
                     </span>
                 )}
-                <h1 class="font-mono text-display font-medium tracking-tight text-text">
+                <h1 class="font-mono text-display font-medium tracking-tight text-text" style="view-transition-class: project-title" transition:name={`project-title-${project.slug}`}>
                     {project.data.title}
                 </h1>
             </div>

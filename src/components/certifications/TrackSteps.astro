@@ -14,10 +14,10 @@ const last = steps.length - 1;
 ---
 
 <div class="track-steps flex items-center gap-3">
-    <span class="font-mono text-meta text-text-subtle">{name}</span>
+    <span class="track-label font-mono text-meta text-text-subtle">{name}</span>
     <ol class="flex items-center" aria-label={`${t('certifications.progression')} ${name}`}>
         {steps.map((cert, i) => (
-            <li class="flex items-center">
+            <li class="flex items-center" style={`--s:${i}`}>
                 {i > 0 && <span class="step-rail" aria-hidden="true"></span>}
                 <a
                     href={cert.data.url}
@@ -67,5 +67,32 @@ const last = steps.length - 1;
         width: 1rem;
         height: 1px;
         background: var(--border-strong);
+    }
+
+    /* Unfold 1 → 2 → 3 once the issuer cell has arrived: each rail draws from
+       the previous step, then the next dot lands on it. */
+    @media (prefers-reduced-motion: no-preference) {
+        :global(html[data-motion] [data-revealed="run"]) .step-dot {
+            animation: step-land 360ms var(--ease-out) backwards;
+            animation-delay: calc(var(--reveal-delay) + 240ms + var(--s) * 110ms);
+        }
+        :global(html[data-motion] [data-revealed="run"]) .step-rail {
+            transform-origin: left center;
+            animation: step-rail 200ms var(--ease-out) backwards;
+            animation-delay: calc(var(--reveal-delay) + 150ms + var(--s) * 110ms);
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        /* The program label arrives with its first step, not before. */
+        :global(html[data-motion] [data-revealed="run"]) .track-label {
+            animation: reveal-fade 300ms var(--ease-out) backwards;
+            animation-delay: calc(var(--reveal-delay) + 240ms);
+        }
+    }
+    @keyframes step-land {
+        from { opacity: 0; transform: scale(0.8); }
+    }
+    @keyframes step-rail {
+        from { transform: scaleX(0); }
     }
 </style>

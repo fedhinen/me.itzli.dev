@@ -40,8 +40,8 @@ const description =
         )}
 
         {groups.map((group) => (
-            <section id={group.slug} class="issuer scroll-mt-24 mt-14 md:mt-16" aria-labelledby={`h-${group.slug}`}>
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4 border-b border-border">
+            <section id={group.slug} class="issuer scroll-mt-24 mt-14 md:mt-16" aria-labelledby={`h-${group.slug}`} data-reveal={group.slug}>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4 border-b border-border" data-reveal-item>
                     <h2 id={`h-${group.slug}`} class="text-heading font-bold tracking-tight text-text">
                         {group.name}
                         {group.via && (
@@ -52,9 +52,9 @@ const description =
                 </div>
 
                 <ul class="divide-y divide-border">
-                    {group.entries.map((entry) =>
+                    {group.entries.map((entry, ei) =>
                         entry.kind === 'single' ? (
-                            <li class="py-6 md:py-7">
+                            <li class="py-6 md:py-7" data-reveal-item style={`--i:${ei + 1}`}>
                                 <div class="cert-row">
                                     <img src={entry.cert.data.image} alt="" width="72" height="72" loading="lazy" decoding="async" class="w-16 h-16 md:w-[72px] md:h-[72px] object-contain" />
                                     <div class="min-w-0">
@@ -76,13 +76,13 @@ const description =
                                 </div>
                             </li>
                         ) : (
-                            <li class="py-6 md:py-7">
+                            <li class="py-6 md:py-7" data-reveal-item style={`--i:${ei + 1}`}>
                                 <h3 class="text-title font-semibold leading-snug text-text">
                                     {`${group.name} ${entry.name}`}
                                 </h3>
                                 <ol class="ladder mt-5" aria-label={`${t('certifications.progression')} ${entry.name}`}>
                                     {entry.steps.map((cert: Cert, i: number) => (
-                                        <li class:list={['ladder-step', i === entry.steps.length - 1 && 'is-top']}>
+                                        <li class:list={['ladder-step', i === entry.steps.length - 1 && 'is-top']} style={`--s:${i}`}>
                                             <div class="ladder-node">
                                                 <img src={cert.data.image} alt="" width="64" height="64" loading="lazy" decoding="async" class="w-14 h-14 md:w-16 md:h-16 object-contain" />
                                             </div>
@@ -108,14 +108,14 @@ const description =
         ))}
 
         {expired.length > 0 && (
-            <section id="history" class="scroll-mt-24 mt-16 md:mt-20" aria-labelledby="h-history">
-                <div class="pb-4 border-b border-border">
+            <section id="history" class="scroll-mt-24 mt-16 md:mt-20" aria-labelledby="h-history" data-reveal="history">
+                <div class="pb-4 border-b border-border" data-reveal-item>
                     <h2 id="h-history" class="text-heading font-bold text-text">{t('certifications.history')}</h2>
                     <p class="text-text-muted mt-1 text-small">{t('certifications.history.description')}</p>
                 </div>
                 <ul class="divide-y divide-border">
-                    {expired.map((cert) => (
-                        <li class="py-5 cert-row is-expired">
+                    {expired.map((cert, xi) => (
+                        <li class="py-5 cert-row is-expired" data-reveal-item style={`--i:${xi + 1}`}>
                             <img src={cert.data.image} alt="" width="56" height="56" loading="lazy" decoding="async" class="w-12 h-12 object-contain grayscale opacity-70" />
                             <div class="min-w-0">
                                 <h3 class="text-body font-semibold leading-snug text-text-muted">{cert.data.name}</h3>
@@ -211,5 +211,31 @@ const description =
             width: auto;
             height: 1px;
         }
+    }
+
+    /* Unfold the ladder once its row arrives: a level lands, then the rail
+       draws toward the next one. Vertical rail on phones, horizontal on wide. */
+    @media (prefers-reduced-motion: no-preference) {
+        :global(html[data-motion] [data-revealed="run"]) .ladder-step {
+            animation: reveal-rise 520ms var(--ease-out) backwards;
+            animation-delay: calc(var(--reveal-delay) + 120ms + var(--s) * 140ms);
+        }
+        :global(html[data-motion] [data-revealed="run"]) .ladder-step::before {
+            transform-origin: top center;
+            animation: ladder-rail-y 260ms var(--ease-out) backwards;
+            animation-delay: calc(var(--reveal-delay) + 260ms + var(--s) * 140ms);
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+        :global(html[data-motion] [data-revealed="run"]) .ladder-step::before {
+            transform-origin: left center;
+            animation-name: ladder-rail-x;
+        }
+    }
+    @keyframes ladder-rail-y {
+        from { transform: scaleY(0); }
+    }
+    @keyframes ladder-rail-x {
+        from { transform: scaleX(0); }
     }
 </style>

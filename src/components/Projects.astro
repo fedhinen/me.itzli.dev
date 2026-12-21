@@ -46,12 +46,12 @@ const projectsBase = lang === 'es' ? '/projects' : '/en/projects';
     {shown.length === 0 ? (
         <p class="text-text-subtle">{t('projects.empty')}</p>
     ) : (
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-            {shown.map((project) => (
-                <article class="card-link p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5" data-reveal="projects">
+            {shown.map((project, i) => (
+                <article class="card-link p-6" data-reveal-item style={`--i:${i}`}>
                     <div class="flex items-start justify-between gap-4">
                         {project.data.logo ? (
-                            <span class="w-12 h-12 rounded-xl bg-surface-2 grid place-items-center">
+                            <span class="w-12 h-12 rounded-xl bg-surface-2 grid place-items-center" transition:name={`project-logo-${project.slug}`}>
                                 <img src={project.data.logo} alt="" width="32" height="32" class={project.data.logoDark ? 'dark:hidden' : ''} />
                                 {project.data.logoDark && (
                                     <img src={project.data.logoDark} alt="" width="32" height="32" class="hidden dark:block" />
@@ -61,7 +61,8 @@ const projectsBase = lang === 'es' ? '/projects' : '/en/projects';
                         <svg class="card-link-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
                     </div>
 
-                    <h3 class="mt-5 font-mono text-title font-medium tracking-tight">
+                    <h3 class="mt-5 w-fit font-mono text-title font-medium tracking-tight" style="view-transition-class: project-title"
+                        transition:name={`project-title-${project.slug}`}>
                         <a href={`${projectsBase}/${project.slug}`} class="card-link-target">{project.data.title}</a>
                     </h3>
                     <p class="mt-2 text-body text-text-muted flex-1">{project.data.description}</p>

@@ -374,3 +374,99 @@
     }
   }
 }
+
+/* ─── Motion ───
+   One idea: content is written in left to right, once. Groups marked
+   [data-reveal] stagger their [data-reveal-item] children the first time they
+   enter the viewport in a session (script in Layout). `--i` is the item's
+   position; delays cap so long lists never make anyone wait.
+   Fill mode is `backwards` only: after playing, items drop back to their own
+   styles, so hover transforms keep working. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --reveal-step: 70ms;
+}
+
+/* Declared on the item so `--i` resolves there; descendants inherit the result. */
+[data-reveal-item] {
+  --reveal-delay: min(calc(var(--i, 0) * var(--reveal-step)), 420ms);
+}
+
+html[data-motion] [data-reveal]:not([data-revealed]) [data-reveal-item] {
+  opacity: 0;
+}
+
+html[data-motion] [data-revealed="run"] [data-reveal-item] {
+  animation: reveal-rise 600ms var(--ease-out) backwards;
+  animation-delay: var(--reveal-delay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The name is uncovered by a soft-edged mask sweeping left to right. */
+  html[data-motion] [data-revealed="run"] [data-reveal-item].reveal-wipe {
+    animation: reveal-wipe 750ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+    animation-delay: 0ms;
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-size: 250% 100%;
+    mask-repeat: no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No travel and no stagger: a short fade so the page still settles. */
+  html[data-motion] [data-revealed="run"] [data-reveal-item] {
+    animation: reveal-fade 220ms ease-out backwards;
+    animation-delay: 0s;
+  }
+}
+
+@keyframes reveal-rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes reveal-fade {
+  from { opacity: 0; }
+}
+@keyframes reveal-wipe {
+  from { mask-position: 100% 0; }
+}
+
+/* Shared elements (project card → detail) travel on the site's curve. */
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The page itself swaps fast: the old page is gone before the new one is
+   half in, so two layouts never sit on top of each other. */
+::view-transition-group(root) {
+  animation-duration: 220ms;
+}
+::view-transition-old(root) {
+  animation: vt-page-out 120ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: vt-page-in 220ms var(--ease-out) 50ms both;
+}
+/* Titles hand over instead of cross-fading: the old letters leave almost at
+   once, so only one "mars" is ever visible while it travels. */
+::view-transition-old(*.project-title) {
+  animation: vt-page-out 90ms ease-in both;
+}
+::view-transition-new(*.project-title) {
+  animation: vt-page-in 140ms var(--ease-out) 40ms both;
+}
+@keyframes vt-page-out {
+  to { opacity: 0; }
+}
+@keyframes vt-page-in {
+  from { opacity: 0; }
+}
+
+/* Same on every route, scoped or not: a cut, no crossfade, no travel. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

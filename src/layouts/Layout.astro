@@ -98,7 +98,22 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
 					doc.documentElement.dataset.theme = dark ? 'dark' : 'light';
 				}
 				apply(document);
-				document.addEventListener('astro:before-swap', function (e) { apply(e.newDocument); });
+				document.addEventListener('astro:before-swap', function (e) {
+					apply(e.newDocument);
+					// Keep the entrance flag across client-side navigations.
+					if (document.documentElement.dataset.motion) e.newDocument.documentElement.dataset.motion = 'on';
+				});
+			})();
+		</script>
+
+		<!-- Entrances: [data-reveal-item] starts hidden only while JS is on. If the
+		     reveal script has not booted in 3 s, the flag drops and content shows. -->
+		<script is:inline>
+			(function () {
+				document.documentElement.dataset.motion = 'on';
+				setTimeout(function () {
+					if (!window.__revealReady) delete document.documentElement.dataset.motion;
+				}, 3000);
 			})();
 		</script>
 
@@ -250,6 +265,63 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : undefined;
             }
             document.addEventListener('astro:page-load', initThemeToggle);
 
+            /* ─── Entrances: each [data-reveal] group plays once per session ───
+               A group starts when it first enters the viewport; once played (or
+               already seen this session) it renders still. */
+            const SEEN_KEY = 'revealed';
+            let revealObserver: IntersectionObserver | null = null;
+
+            function seenGroups(): Set<string> {
+                try { return new Set(JSON.parse(sessionStorage.getItem(SEEN_KEY) || '[]')); } catch { return new Set(); }
+            }
+            function groupKey(el: HTMLElement) {
+                return `${location.pathname.replace(/\/$/, '') || '/'}|${el.dataset.reveal}`;
+            }
+            function markSeen(key: string) {
+                const seen = seenGroups();
+                seen.add(key);
+                try { sessionStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch {}
+            }
+
+            // Groups already played this session render still. Runs on after-swap,
+            // before the view transition captures the new page, so the snapshot
+            // is right.
+            function markStill() {
+                const seen = seenGroups();
+                document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+                    if (!el.dataset.revealed && seen.has(groupKey(el))) el.dataset.revealed = 'still';
+                });
+            }
+
+            // New groups wait for the page crossfade to end, so the name sweep is
+            // never played underneath the outgoing page.
+            let pendingTransition: ViewTransition | undefined;
+            document.addEventListener('astro:before-swap', (e) => {
+                pendingTransition = (e as any).viewTransition;
+            });
+
+            async function startReveal() {
+                (window as any).__revealReady = true;
+                revealObserver?.disconnect();
+                markStill();
+                const transition = pendingTransition;
+                pendingTransition = undefined;
+                if (transition) await transition.finished.catch(() => {});
+                const pending = [...document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-revealed])')];
+                if (!pending.length) return;
+                revealObserver = new IntersectionObserver((entries, io) => {
+                    for (const entry of entries) {
+                        if (!entry.isIntersecting) continue;
+                        const el = entry.target as HTMLElement;
+                        el.dataset.revealed = 'run';
+                        markSeen(groupKey(el));
+                        io.unobserve(el);
+                    }
+                }, { rootMargin: '0px 0px -10% 0px' });
+                pending.forEach((el) => revealObserver!.observe(el));
+            }
+            document.addEventListener('astro:after-swap', markStill);
+            document.addEventListener('astro:page-load', startReveal);
 
             // Follow the system while the user has not picked a theme.
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {

@@ -32,14 +32,14 @@ const plural = (n: number) => `${n} ${n === 1 ? t('certifications.credential') :
         </div>
 
         <!-- One ledger, one column per issuer: a static surface, not a set of clickable cards. -->
-        <ul class="panel cert-ledger" role="list">
-            {shown.map((group) => {
+        <ul class="panel cert-ledger" role="list" data-reveal="certifications">
+            {shown.map((group, gi) => {
                 const top = group.top;
                 const entry = group.topEntry;
                 const onCard = entry.kind === 'track' ? entry.steps.length : 1;
                 const more = group.count - onCard;
                 return (
-                    <li class="cert-issuer">
+                    <li class="cert-issuer" data-reveal-item style={`--i:${gi}`}>
                         <div class="flex items-baseline justify-between gap-3">
                             <h3 id={`cert-home-${group.slug}`} class="text-small font-semibold text-text tracking-normal">
                                 {group.name}

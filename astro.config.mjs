@@ -7,7 +7,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://fedhinen.me',
+  site: 'https://me.itzli.dev',
 
   i18n: {
     defaultLocale: 'es',

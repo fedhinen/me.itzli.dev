@@ -14,7 +14,7 @@ Secondary (not prioritized): technical peers arriving via the open-source tools 
 
 ## Product Purpose
 
-Personal portfolio of Victor Ruiz at fedhinen.me. It presents who he is, where he has worked, what he has built, and which credentials he holds, so a hiring decision-maker can move him forward. Success: a recruiter leaves knowing his role and credentials and either opens the CV or makes contact.
+Personal portfolio of Victor Ruiz at me.itzli.dev. It presents who he is, where he has worked, what he has built, and which credentials he holds, so a hiring decision-maker can move him forward. Success: a recruiter leaves knowing his role and credentials and either opens the CV or makes contact.
 
 The site is expected to grow, mainly in certifications and secondarily in projects; every section must hold many more entries than it holds today.
 
@@ -38,7 +38,7 @@ The site is expected to grow, mainly in certifications and secondarily in projec
 
 ## Brand Commitments
 
-- Name: Victor Ruiz; handle and domain: fedhinen / fedhinen.me; GitHub: github.com/fedhinen.
+- Name: Victor Ruiz; handle and domain: fedhinen / me.itzli.dev; GitHub: github.com/fedhinen.
 - Project identities mars, terra and grant have their own logo marks (`public/assets/projects/`, light and dark variants) and are written in lowercase.
 - LinkedIn is a contact channel (hero, closing "Hablemos" block, footer, JSON-LD).
 

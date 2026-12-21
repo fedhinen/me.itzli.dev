@@ -1,10 +1,10 @@
-# fedhinen.me
+# me.itzli.dev
 
 Portfolio personal de Victor Ruiz — Desarrollador Fullstack.
 
 Construido con [Astro](https://astro.build), [Tailwind CSS v4](https://tailwindcss.com) y [Three.js](https://threejs.org) para el efecto de fondo interactivo (DotField).
 
-🌐 **Live:** [fedhinen.me](https://fedhinen.me)
+🌐 **Live:** [me.itzli.dev](https://me.itzli.dev)
 
 ## Stack
 
@@ -61,11 +61,9 @@ El sitio incluye:
 
 ## Deploy
 
-Push a `main` dispara el workflow de GitHub Actions que:
-1. Build con `withastro/action@v5`
-2. Deploy a GitHub Pages
+Cloudflare Workers (static assets) con Workers Builds conectado al repo: push a `main` ejecuta `pnpm run build` y `npx wrangler deploy`, que sirve `./dist` según `wrangler.jsonc`.
 
-El dominio custom `fedhinen.me` está configurado via CNAME.
+El dominio custom `me.itzli.dev` está configurado en el Worker (Settings → Domains & Routes).
 
 ---
 

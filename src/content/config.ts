@@ -54,6 +54,8 @@ const certifications = defineCollection({
         expires: z.coerce.date().optional(),
         credentialId: z.string().optional(),
         earlyAdopter: z.boolean().default(false),
+        /** 'course': a platform program certificate (e.g. Coursera), not an exam-based certification. */
+        kind: z.enum(['certification', 'course']).default('certification'),
     })
 });
 

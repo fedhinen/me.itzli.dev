@@ -62,6 +62,9 @@ const plural = (n: number) => `${n} ${n === 1 ? t('certifications.credential') :
                             />
                             <div class="min-w-0">
                                 <p class="text-body font-semibold leading-snug text-text text-balance">{top.data.name}</p>
+                                {top.data.kind === 'course' && (
+                                    <p class="mt-1 text-small text-text-muted">{t('certifications.kind.course')}</p>
+                                )}
                                 {top.data.earlyAdopter && (
                                     <span class="inline-block mt-1.5 text-meta font-medium text-accent-ink border border-accent/50 rounded px-1.5 py-px">
                                         {t('certifications.earlyAdopter')}

@@ -59,6 +59,9 @@ const description =
                                     <img src={entry.cert.data.image} alt="" width="72" height="72" loading="lazy" decoding="async" class="w-16 h-16 md:w-[72px] md:h-[72px] object-contain" />
                                     <div class="min-w-0">
                                         <h3 class="text-title font-semibold leading-snug text-text text-balance">{entry.cert.data.name}</h3>
+                                        {entry.cert.data.kind === 'course' && (
+                                            <p class="mt-1 text-small text-text-muted">{t('certifications.kind.course')}</p>
+                                        )}
                                         {entry.cert.data.earlyAdopter && (
                                             <span class="inline-block mt-1.5 text-meta font-medium text-accent-ink border border-accent/50 rounded px-1.5 py-px">
                                                 {t('certifications.earlyAdopter')}
@@ -119,7 +122,7 @@ const description =
                             <img src={cert.data.image} alt="" width="56" height="56" loading="lazy" decoding="async" class="w-12 h-12 object-contain grayscale opacity-70" />
                             <div class="min-w-0">
                                 <h3 class="text-body font-semibold leading-snug text-text-muted">{cert.data.name}</h3>
-                                <p class="text-small text-text-subtle">{cert.data.issuer}</p>
+                                <p class="text-small text-text-subtle">{cert.data.issuer}{cert.data.kind === 'course' && ` · ${t('certifications.kind.course')}`}</p>
                                 <CertValidity cert={cert} lang={lang} earned class="mt-1" />
                             </div>
                             <a href={cert.data.url} target="_blank" rel="noopener noreferrer" class="verify-link text-meta font-medium text-text-muted hover:text-primary no-underline" aria-label={`${t('certifications.view')}: ${cert.data.name}`}>

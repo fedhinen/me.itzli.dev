@@ -33,6 +33,7 @@ AWS (SSM, IAM Identity Center, Organizations, RDS, ECS), Terraform, Terragrunt, 
 
 ## Proyectos destacados
 
+- **lira**: Notas de reuniones para macOS (Rust + GPUI): graba sin bot, transcribe y diariza en local (Parakeet/Whisper) y resume con citas a la transcripción vía OpenAI, Anthropic o Bedrock. https://github.com/fedhinen/lira
 - **mars**: TUI en Go para abrir sesiones de AWS Systems Manager (shell, port forwarding y túneles a RDS/ElastiCache/MQ) sin recordar la sintaxis de la AWS CLI. https://github.com/fedhinen/mars
 - **terra**: Lleva infraestructura AWS existente a Terraform: genera HCL e `import {}`, resuelve dependencias, soporta Terragrunt y reanuda ejecuciones. https://github.com/fedhinen/terra
 - **grant**: App nativa de macOS (Rust + GPUI) para organizar accesos AWS por cliente y publicarlos como perfiles de AWS CLI. https://github.com/fedhinen/grant

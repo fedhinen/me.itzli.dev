@@ -3,7 +3,7 @@ title: "terra"
 description: "Lleva a Terraform la infraestructura AWS que ya existe: genera el HCL, lo importa y comprueba que el plan final salga sin cambios."
 tags: ["Python", "Terraform", "AWS", "Terragrunt", "IaC"]
 date: 2026-12-18
-order: 2
+order: 3
 featured: true
 lang: "es"
 repo: "https://github.com/fedhinen/terra"

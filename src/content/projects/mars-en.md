@@ -3,7 +3,7 @@ title: "mars"
 description: "Go TUI for opening AWS Systems Manager sessions without remembering the aws ssm start-session syntax."
 tags: ["Go", "AWS SSM", "TUI", "CLI"]
 date: 2026-12-20
-order: 1
+order: 2
 featured: true
 lang: "en"
 repo: "https://github.com/fedhinen/mars"

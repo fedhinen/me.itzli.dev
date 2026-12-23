@@ -3,7 +3,7 @@ title: "lira"
 description: "Meeting notes for macOS in Rust: records without a bot, transcribes locally and summarizes with citations to the transcript."
 tags: ["Rust", "GPUI", "macOS", "ASR", "LLM"]
 date: 2026-12-22
-order: 0
+order: 1
 featured: true
 lang: "en"
 repo: "https://github.com/fedhinen/lira"

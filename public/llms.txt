@@ -33,6 +33,8 @@ AWS (SSM, IAM Identity Center, Organizations, RDS, ECS), Terraform, Terragrunt, 
 
 ## Proyectos destacados
 
+- **abaco**: Servidor MCP en JavaScript que crea, importa y lee estimaciones de costos en las calculadoras oficiales de AWS, Azure y Google Cloud, y devuelve el enlace para compartirlas; sin cuenta ni credenciales de nube. https://github.com/fedhinen/abaco
+- **amatl**: Notas a mano alzada y por bloques para macOS y tablets Android (Flutter), sin conexión ni cuentas: figuras, anotación sobre imágenes y PDF, ecuaciones LaTeX y búsqueda. https://github.com/fedhinen/amatl
 - **vela**: Servidor MCP en TypeScript que convierte la descripción de un sistema en un diagrama draw.io editable: arquitecturas AWS/Google Cloud/Azure/Kubernetes con íconos nativos, secuencias UML, flujos y nueve diagramas tipados, con exportación a PNG/SVG/PDF. https://github.com/fedhinen/vela
 - **lira**: Notas de reuniones para macOS (Rust + GPUI): graba sin bot, transcribe y diariza en local (Parakeet/Whisper) y resume con citas a la transcripción vía OpenAI, Anthropic o Bedrock. https://github.com/fedhinen/lira
 - **mars**: TUI en Go para abrir sesiones de AWS Systems Manager (shell, port forwarding y túneles a RDS/ElastiCache/MQ) sin recordar la sintaxis de la AWS CLI. https://github.com/fedhinen/mars

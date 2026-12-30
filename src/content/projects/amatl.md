@@ -3,7 +3,7 @@ title: "amatl"
 description: "Notas a mano alzada y por bloques para macOS y tablets Android, sin conexión, sin cuentas y sin servidor."
 tags: ["Flutter", "Dart", "macOS", "Android"]
 date: 2026-12-29
-order: 1
+order: 2
 featured: true
 lang: "es"
 repo: "https://github.com/fedhinen/amatl"

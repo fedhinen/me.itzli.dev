@@ -3,7 +3,7 @@ title: "abaco"
 description: "MCP server that creates cost estimates in the official AWS, Azure and Google Cloud calculators and returns the link to share them."
 tags: ["JavaScript", "MCP", "AWS", "Azure", "Google Cloud"]
 date: 2026-12-29
-order: 0
+order: 1
 featured: true
 lang: "en"
 repo: "https://github.com/fedhinen/abaco"

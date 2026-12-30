@@ -3,6 +3,7 @@ import NewTab from '../../../components/NewTab.astro';
 import { type CollectionEntry, getCollection } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import { useTranslations } from '../../../i18n/utils';
+import { displayUrl } from '../../../lib/site';
 
 export async function getStaticPaths() {
 	const projects = await getCollection('projects', ({ data }) => data.lang === 'en');
@@ -56,7 +57,7 @@ const homeLink = '/en';
                         )}
                         {project.data.link && (
                             <a href={project.data.link} target="_blank" rel="noopener noreferrer" class="btn-pill">
-                                Demo
+                                {displayUrl(project.data.link)}
                                 <NewTab lang={'en'} size={11} class="-ml-0.5 opacity-60" />
                             </a>
                         )}

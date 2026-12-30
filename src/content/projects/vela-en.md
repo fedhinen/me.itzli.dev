@@ -3,7 +3,7 @@ title: "vela"
 description: "MCP server that turns a described system into an editable draw.io diagram: cloud architectures with native icons, UML sequences and flows."
 tags: ["TypeScript", "MCP", "draw.io", "AWS", "Diagrams"]
 date: 2026-12-22
-order: 2
+order: 3
 featured: true
 lang: "en"
 repo: "https://github.com/fedhinen/vela"

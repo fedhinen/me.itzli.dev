@@ -3,7 +3,7 @@ title: "amatl"
 description: "Handwritten and block-based notes for macOS and Android tablets: offline, with no accounts and no server."
 tags: ["Flutter", "Dart", "macOS", "Android"]
 date: 2026-12-29
-order: 1
+order: 2
 featured: true
 lang: "en"
 repo: "https://github.com/fedhinen/amatl"
